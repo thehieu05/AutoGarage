@@ -1,0 +1,102 @@
+package controller;
+
+import dal.PartDAO;
+import dal.RepairOrderDAO;
+import dal.ServiceDAO;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import model.RepairOrder;
+import model.User;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+@WebServlet(urlPatterns = {"/mechanic/orders", "/mechanic/order-detail"})
+public class MechanicRepairServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    private final RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
+    private final ServiceDAO serviceDAO = new ServiceDAO();
+    private final PartDAO partDAO = new PartDAO();
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        User user = (User) request.getSession().getAttribute("currentUser");
+        String path = request.getServletPath();
+        try {
+            if ("/mechanic/order-detail".equals(path)) {
+                int orderId = Integer.parseInt(request.getParameter("id"));
+                RepairOrder order = repairOrderDAO.findByIdWithDetails(orderId);
+                if (order == null) {
+                    response.sendRedirect(request.getContextPath() + "/mechanic/orders");
+                    return;
+                }
+                request.setAttribute("order", order);
+                request.setAttribute("allServices", serviceDAO.findAllActive());
+                request.setAttribute("allParts", partDAO.findAll());
+                request.getRequestDispatcher("/WEB-INF/views/mechanic/order-detail.jsp").forward(request, response);
+            } else {
+                request.setAttribute("orders", repairOrderDAO.findByMechanicId(user.getId()));
+                request.getRequestDispatcher("/WEB-INF/views/mechanic/assigned-orders.jsp").forward(request, response);
+            }
+        } catch (SQLException e) {
+            request.setAttribute("error", "Lỗi tải phiếu sửa chữa: " + e.getMessage());
+            request.getRequestDispatcher("/WEB-INF/views/mechanic/assigned-orders.jsp").forward(request, response);
+        }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        int orderId = Integer.parseInt(request.getParameter("orderId"));
+        String action = request.getParameter("action");
+
+        try {
+            String error = null;
+            if ("updateProgress".equals(action)) {
+                String diagnosis = request.getParameter("diagnosis");
+                String status = request.getParameter("status");
+                error = repairOrderDAO.updateProgress(orderId, null, diagnosis, status);
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã cập nhật chẩn đoán & trạng thái sửa chữa.");
+                }
+            } else if ("addService".equals(action)) {
+                int serviceId = Integer.parseInt(request.getParameter("serviceId"));
+                int qty = Integer.parseInt(request.getParameter("quantity"));
+                error = repairOrderDAO.addService(orderId, serviceId, qty);
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã thêm dịch vụ vào phiếu sửa chữa.");
+                }
+            } else if ("removeService".equals(action)) {
+                int itemId = Integer.parseInt(request.getParameter("itemId"));
+                error = repairOrderDAO.removeService(itemId, orderId);
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã xóa dịch vụ khỏi phiếu.");
+                }
+            } else if ("addPart".equals(action)) {
+                int partId = Integer.parseInt(request.getParameter("partId"));
+                int qty = Integer.parseInt(request.getParameter("quantity"));
+                error = repairOrderDAO.addPart(orderId, partId, qty);
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã xuất phụ tùng và tự động trừ tồn kho.");
+                }
+            } else if ("removePart".equals(action)) {
+                int itemId = Integer.parseInt(request.getParameter("itemId"));
+                error = repairOrderDAO.removePart(itemId, orderId);
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã gỡ phụ tùng và hoàn lại kho.");
+                }
+            }
+
+            if (error != null) {
+                request.getSession().setAttribute("flashError", error);
+            }
+        } catch (Exception e) {
+            request.getSession().setAttribute("flashError", "Lỗi xử lý: " + e.getMessage());
+        }
+        response.sendRedirect(request.getContextPath() + "/mechanic/order-detail?id=" + orderId);
+    }
+}

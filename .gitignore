@@ -1,0 +1,23 @@
+# Eclipse build & compiled classes
+build/
+bin/
+*.class
+
+# Eclipse workspace / local cache
+.metadata/
+.recommenders/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.loadpath
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep project config (.project, .classpath, .settings/) and WEB-INF/lib/*.jar
+# so teammates can clone and import directly into Eclipse.
