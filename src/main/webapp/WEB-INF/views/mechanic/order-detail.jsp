@@ -14,7 +14,7 @@
             ${order.vehicleInfo} • Khách hàng: <strong>${order.customerName}</strong> (${order.customerPhone})
         </p>
     </div>
-    <a class="btn btn-outline" href="${pageContext.request.contextPath}/mechanic/orders">&larr; Danh sách công việc</a>
+    <a class="btn btn-outline" href="${pageContext.request.contextPath}/mechanic/orders"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Danh sách công việc</a>
 </div>
 
 <div class="stepper">
@@ -28,7 +28,7 @@
 <div class="card">
     <div class="card-title">
         <span>Cập nhật Chẩn đoán &amp; Trạng thái sửa chữa</span>
-        <span class="badge badge-${order.status}">${order.status}</span>
+        <span class="badge badge-${order.status}">${order.statusLabel}</span>
     </div>
     <form method="post" action="${pageContext.request.contextPath}/mechanic/order-detail">
         <input type="hidden" name="orderId" value="${order.id}">

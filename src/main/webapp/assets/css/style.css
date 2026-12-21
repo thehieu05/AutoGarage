@@ -1510,3 +1510,700 @@ textarea.form-control {
         padding: 0;
     }
 }
+
+
+/* =============================================================================
+   BO SUNG: TIM KIEM SERVER, PHAN TRANG, BIEU DO DASHBOARD, MA QR VIETQR
+   ============================================================================= */
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.search-form .form-control {
+    min-width: 240px;
+}
+.low-stock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border, #e2e8f0);
+}
+.pagination-info {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+.pagination {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.page-link {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong, #cbd5e1);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+.page-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.page-link.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px var(--primary-glow);
+}
+.page-link.disabled,
+.page-link.dots {
+    opacity: 0.45;
+    pointer-events: none;
+}
+.empty-result {
+    padding: 26px 12px 8px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+}
+
+.chart-grid .card {
+    margin-bottom: 0;
+}
+.chart-grid {
+    margin-bottom: 22px;
+}
+.chart-box {
+    position: relative;
+    height: 290px;
+}
+.chart-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    margin-top: 8px;
+}
+
+.qr-pay-panel {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 16px 18px;
+    margin: 6px 0 18px;
+    border: 1px dashed var(--primary);
+    border-radius: 12px;
+    background: var(--primary-soft);
+}
+.qr-pay-panel img {
+    border-radius: 10px;
+    background: #fff;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+}
+.qr-pay-title {
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+.qr-pay-line {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+.qr-pay-amount {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 6px 0 2px;
+}
+.invoice-qr {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 26px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    color: #334155;
+    break-inside: avoid;
+}
+
+@media (max-width: 720px) {
+    .search-form .form-control {
+        min-width: 0;
+        flex: 1;
+    }
+    .chart-box {
+        height: 240px;
+    }
+}
+.search-box.search-form {
+    max-width: 600px;
+}
+.search-form .form-control {
+    flex: 1;
+}
+
+/* =============================================================================
+   GIAO DIEN CHUYEN NGHIEP: ICON, THE DICH VU, TIEN TE
+   ============================================================================= */
+.ico {
+    flex-shrink: 0;
+    vertical-align: -3px;
+}
+.btn .ico {
+    transition: transform 0.2s ease;
+}
+.btn:hover .ico {
+    transform: translateX(2px);
+}
+
+.service-card-link {
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+.service-card-link:hover {
+    border-color: rgba(37, 99, 235, 0.35);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 18px 40px -12px rgba(15, 23, 42, 0.22);
+}
+.service-card-link .service-thumb-code {
+    display: none; /* ma noi bo (DV01...) khong can hien cho khach */
+}
+.service-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 55% 0 0 0;
+    background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.35));
+    pointer-events: none;
+}
+.service-thumb-cat {
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--dark-900);
+    border-color: rgba(255, 255, 255, 0.6);
+    font-weight: 700;
+}
+.service-title {
+    font-size: 1.04rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--dark-900);
+    margin-bottom: 8px;
+    letter-spacing: -0.1px;
+}
+.service-desc {
+    font-size: 0.87rem;
+    line-height: 1.6;
+    color: #64748b;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.service-footer {
+    align-items: center;
+    border-top: 1px solid #eef2f7;
+}
+.service-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.service-duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #64748b;
+}
+.service-price {
+    font-size: 1.22rem;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+.service-price .currency {
+    font-size: 0.8em;
+    font-weight: 700;
+    margin-left: 3px;
+    color: #475569;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1.5px;
+}
+.service-cta {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-soft);
+    color: var(--primary);
+    transition: var(--transition);
+}
+.service-cta .ico {
+    width: 18px;
+    height: 18px;
+    vertical-align: 0;
+}
+.service-card-link:hover .service-cta {
+    background: var(--primary);
+    color: #fff;
+    transform: translateX(3px);
+}
+
+.gallery-card img {
+    background: var(--dark-900);
+}
+
+/* =============================================================================
+   CHATBOT TRO LY AUTOGARAGE
+   ============================================================================= */
+.ag-chat {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1200;
+    font-family: inherit;
+}
+.ag-chat-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 0;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    box-shadow: 0 10px 28px -6px rgba(37, 99, 235, 0.6), 0 2px 6px rgba(15, 23, 42, 0.2);
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+}
+.ag-chat-toggle:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+.ag-chat-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(59, 130, 246, 0.45);
+    animation: agPulse 2.4s ease-out infinite;
+}
+.ag-chat.is-open .ag-chat-toggle::before {
+    display: none;
+}
+.ag-ico-close,
+.ag-chat.is-open .ag-ico-open {
+    display: none;
+}
+.ag-chat.is-open .ag-ico-close {
+    display: block;
+}
+@keyframes agPulse {
+    0% { transform: scale(0.92); opacity: 0.9; }
+    100% { transform: scale(1.35); opacity: 0; }
+}
+
+.ag-chat-panel {
+    position: absolute;
+    right: 0;
+    bottom: 76px;
+    width: 380px;
+    height: min(600px, calc(100vh - 120px));
+    background: #fff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    transform-origin: bottom right;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.22s ease, visibility 0.2s;
+}
+.ag-chat.is-open .ag-chat-panel {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    visibility: visible;
+}
+.ag-chat-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px 14px 16px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+}
+.ag-chat-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    flex-shrink: 0;
+}
+.ag-chat-title {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    min-width: 0;
+}
+.ag-chat-title strong {
+    font-size: 0.95rem;
+}
+.ag-chat-title > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: #94a3b8;
+}
+.ag-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+.ag-icon-btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.ag-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.ag-chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px 8px;
+    background: #f8fafc;
+    scroll-behavior: smooth;
+}
+.ag-msg {
+    display: flex;
+    margin-bottom: 10px;
+}
+.ag-msg-user {
+    justify-content: flex-end;
+}
+.ag-msg-in {
+    animation: agIn 0.22s ease;
+}
+@keyframes agIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+.ag-bubble {
+    max-width: 85%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 0.89rem;
+    line-height: 1.55;
+    word-wrap: break-word;
+}
+.ag-msg-bot .ag-bubble {
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-bottom-left-radius: 5px;
+}
+.ag-msg-user .ag-bubble {
+    background: #2563eb;
+    color: #fff;
+    border-bottom-right-radius: 5px;
+}
+.ag-bubble p {
+    margin: 0 0 6px;
+}
+.ag-bubble p:last-child,
+.ag-bubble ul:last-child {
+    margin-bottom: 0;
+}
+.ag-bubble ul {
+    margin: 4px 0 6px;
+    padding-left: 18px;
+}
+.ag-bubble li {
+    margin-bottom: 3px;
+}
+.ag-typing {
+    display: inline-flex;
+    gap: 4px;
+    padding: 13px 15px;
+}
+.ag-typing span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+    animation: agBlink 1.2s infinite ease-in-out;
+}
+.ag-typing span:nth-child(2) { animation-delay: 0.15s; }
+.ag-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes agBlink {
+    0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-3px); }
+}
+.ag-chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 4px 0 8px;
+}
+.ag-chat-chips[hidden] {
+    display: none;
+}
+.ag-chat-chips button {
+    border: 1px solid #bfdbfe;
+    background: #fff;
+    color: #1d4ed8;
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.ag-chat-chips button:hover {
+    background: #eff6ff;
+}
+.ag-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid #e2e8f0;
+    background: #fff;
+}
+.ag-chat-form textarea {
+    flex: 1;
+    resize: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    max-height: 110px;
+    outline: none;
+    background: #f8fafc;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ag-chat-form textarea:focus {
+    border-color: #93c5fd;
+    background: #fff;
+}
+.ag-send {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 0;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+}
+.ag-send:hover {
+    background: #1d4ed8;
+}
+.ag-send:disabled {
+    background: #93c5fd;
+    cursor: wait;
+}
+.ag-chat-foot {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-align: center;
+    padding: 0 12px 9px;
+    background: #fff;
+}
+
+@media (max-width: 520px) {
+    .ag-chat {
+        right: 14px;
+        bottom: 14px;
+    }
+    .ag-chat-panel {
+        position: fixed;
+        inset: 0;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        bottom: 0;
+    }
+    .ag-chat.is-open .ag-chat-toggle {
+        display: none;
+    }
+}
+@media print {
+    .ag-chat { display: none !important; }
+}
+
+/* =============================================================================
+   CAN CHINH BANG & THANH PHAN (khong xuong dong vo duyen)
+   ============================================================================= */
+.badge,
+.service-cat,
+.spec-pill,
+.license-plate,
+.role-pill,
+.btn,
+.filter-tab {
+    white-space: nowrap;
+}
+.badge {
+    padding: 5px 11px;
+    line-height: 1.2;
+}
+.service-cat {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.2;
+}
+.spec-pill {
+    display: inline-block;
+}
+.role-pill {
+    text-transform: none;
+    letter-spacing: 0.1px;
+    font-size: 0.7rem;
+}
+.badge-ROLE-ADMIN    { background: #fef3c7; color: #b45309; }
+.badge-ROLE-MECHANIC { background: #e0f2fe; color: #0369a1; }
+.badge-ROLE-CUSTOMER { background: #ede9fe; color: #6d28d9; }
+
+/* So tien, thoi gian, trang thai, thao tac: luon tren 1 dong */
+td.text-right,
+td.text-center {
+    white-space: nowrap;
+}
+td {
+    font-variant-numeric: tabular-nums;
+}
+th {
+    white-space: nowrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+.table-wrap {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.table-wrap table th:first-child,
+.table-wrap table td:first-child {
+    padding-left: 18px;
+}
+.table-wrap table th:last-child,
+.table-wrap table td:last-child {
+    padding-right: 18px;
+}
+/* Cot mo ta dai: gioi han do rong de bang can doi */
+td small {
+    display: inline-block;
+    max-width: 460px;
+    line-height: 1.5;
+}
+/* Nut thao tac trong bang nam ngang, cach deu */
+td.text-right > .btn,
+td.text-right > form,
+td.text-right > .inline-form {
+    vertical-align: middle;
+}
+td.text-right > .btn + form,
+td.text-right > form + form,
+td.text-right > .btn + .btn,
+td.text-right > form + .btn {
+    margin-left: 6px;
+}
+.btn-sm {
+    padding: 7px 13px;
+    font-size: 0.82rem;
+    border-radius: 8px;
+}
+.booking-srv-thumb {
+    width: 72px;
+    height: 52px;
+    border-radius: 10px;
+}
+
+/* The & tieu de trang dong deu */
+.page-header {
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.page-header h1 {
+    letter-spacing: -0.4px;
+}
+.card {
+    border-radius: 16px;
+}
+.card-title {
+    letter-spacing: -0.1px;
+}
+.form-control {
+    min-height: 42px;
+}
+.stat-card {
+    border-radius: 16px;
+}
+
+@media (max-width: 900px) {
+    td small {
+        max-width: 280px;
+    }
+}

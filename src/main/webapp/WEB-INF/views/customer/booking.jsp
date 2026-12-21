@@ -17,7 +17,7 @@
         <div class="card text-center" style="padding:40px;">
             <h3 style="margin-bottom:8px;">Bạn chưa đăng ký phương tiện nào</h3>
             <p class="page-subtitle" style="margin-bottom:18px;">Vui lòng thêm thông tin xe của bạn trước khi đặt lịch sửa chữa.</p>
-            <a class="btn btn-primary" href="${pageContext.request.contextPath}/customer/vehicles">Thêm xe ngay &rarr;</a>
+            <a class="btn btn-primary" href="${pageContext.request.contextPath}/customer/vehicles">Thêm xe ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
     </c:when>
     <c:otherwise>
@@ -81,7 +81,7 @@
                                            data-price="${s.price}" data-minutes="${s.estimatedMinutes}"
                                            ${preselectedServiceId == s.id ? 'checked' : ''}>
                                     <img class="booking-srv-thumb"
-                                         src="${pageContext.request.contextPath}/assets/images/${s.imageFileName}"
+                                         src="${not empty s.imageUrl ? s.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(s.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${s.imageFileName}'"
                                          alt="${s.name}">
                                     <div style="flex:1;">
                                         <div style="font-weight:700;font-size:0.9rem;color:#0f172a;">${s.name}</div>
@@ -124,7 +124,7 @@
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:0.96rem;">
-                        Xác nhận Đặt lịch &rarr;
+                        Xác nhận Đặt lịch <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
                 </div>
             </div>

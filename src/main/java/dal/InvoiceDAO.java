@@ -6,6 +6,9 @@ import model.RepairOrder;
 
 import java.math.BigDecimal;
 import java.sql.*;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -173,5 +176,91 @@ public class InvoiceDAO extends DBContext {
         stats.setMonthlyRevenue(getMonthlyRevenue());
         stats.setTotalRevenue(getTotalRevenue());
         return stats;
+    }
+
+    // =====================================================================
+    // TIM KIEM + PHAN TRANG HOA DON, XUAT EXCEL, BAO CAO DOANH THU THEO THANG
+    // =====================================================================
+    private static final String INVOICE_SEARCH_WHERE =
+            " WHERE (? = '' OR inv.invoice_code LIKE ? OR ro.order_code LIKE ? OR c.full_name LIKE ? "
+          + "      OR c.phone LIKE ? OR v.license_plate LIKE ?) ";
+
+    private int bindInvoiceSearch(PreparedStatement ps, String keyword) throws SQLException {
+        String kw = keyword == null ? "" : keyword.trim();
+        String like = "%" + kw + "%";
+        int i = 1;
+        ps.setString(i++, kw);
+        for (int k = 0; k < 5; k++) {
+            ps.setString(i++, like);
+        }
+        return i;
+    }
+
+    public int countSearch(String keyword) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM invoices inv "
+                   + "JOIN repair_orders ro ON inv.repair_order_id = ro.id "
+                   + "JOIN users c ON ro.customer_id = c.id "
+                   + "JOIN vehicles v ON ro.vehicle_id = v.id " + INVOICE_SEARCH_WHERE;
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            bindInvoiceSearch(ps, keyword);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    /** limit <= 0 nghia la lay tat ca (dung khi xuat Excel). */
+    public List<Invoice> search(String keyword, int offset, int limit) throws SQLException {
+        String sql = BASE_SELECT + INVOICE_SEARCH_WHERE + " ORDER BY inv.paid_at DESC"
+                   + (limit > 0 ? " LIMIT ? OFFSET ?" : "");
+        List<Invoice> list = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = bindInvoiceSearch(ps, keyword);
+            if (limit > 0) {
+                ps.setInt(i++, limit);
+                ps.setInt(i, offset);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    public int countAll() throws SQLException {
+        return countSearch("");
+    }
+
+    /**
+     * Doanh thu (hoa don da thanh toan) cua N thang gan nhat, ke ca thang khong co doanh thu (= 0).
+     * Key: "MM/yyyy" theo thu tu tu cu den moi.
+     */
+    public Map<String, BigDecimal> getRevenueLastMonths(int months) throws SQLException {
+        Map<String, BigDecimal> result = new LinkedHashMap<>();
+        YearMonth now = YearMonth.now();
+        for (int k = months - 1; k >= 0; k--) {
+            YearMonth ym = now.minusMonths(k);
+            result.put(String.format("%02d/%d", ym.getMonthValue(), ym.getYear()), BigDecimal.ZERO);
+        }
+        String sql = "SELECT YEAR(paid_at) AS y, MONTH(paid_at) AS m, COALESCE(SUM(total_amount), 0) AS revenue "
+                   + "FROM invoices WHERE payment_status = 'PAID' AND paid_at >= ? "
+                   + "GROUP BY YEAR(paid_at), MONTH(paid_at)";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, java.sql.Date.valueOf(now.minusMonths(months - 1L).atDay(1)));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String key = String.format("%02d/%d", rs.getInt("m"), rs.getInt("y"));
+                    if (result.containsKey(key)) {
+                        result.put(key, rs.getBigDecimal("revenue"));
+                    }
+                }
+            }
+        }
+        return result;
     }
 }

@@ -18,7 +18,7 @@
         <c:if test="${not empty invoice}">
             <a class="btn btn-success" href="${pageContext.request.contextPath}/admin/invoice-print?id=${invoice.id}">Xem / In Hóa đơn</a>
         </c:if>
-        <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/orders">&larr; Danh sách phiếu</a>
+        <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/orders"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Danh sách phiếu</a>
     </div>
 </div>
 
@@ -33,7 +33,7 @@
 <div class="card">
     <div class="card-title">
         <span>Phân công Kỹ thuật viên, Chẩn đoán &amp; Trạng thái</span>
-        <span class="badge badge-${order.status}">${order.status}</span>
+        <span class="badge badge-${order.status}">${order.statusLabel}</span>
     </div>
     <form method="post" action="${pageContext.request.contextPath}/admin/order-detail">
         <input type="hidden" name="orderId" value="${order.id}">
@@ -171,7 +171,7 @@
                     &#10004; Đã thanh toán theo hóa đơn <strong>${invoice.invoiceCode}</strong>
                     (Thực thu: <strong><fmt:formatNumber value="${invoice.totalAmount}" type="number" groupingUsed="true"/> đ</strong>).
                 </span>
-                <a class="btn btn-sm btn-success" href="${pageContext.request.contextPath}/admin/invoice-print?id=${invoice.id}">Xem &amp; In hóa đơn &rarr;</a>
+                <a class="btn btn-sm btn-success" href="${pageContext.request.contextPath}/admin/invoice-print?id=${invoice.id}">Xem &amp; In hóa đơn <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
         </c:when>
         <c:otherwise>
@@ -192,10 +192,39 @@
                         <input class="form-control" type="number" name="discount" value="0" min="0" step="10000">
                     </div>
                 </div>
+                <div class="qr-pay-panel" id="qrPayPanel"
+                     data-qr-base="${qrBase}" data-total="${order.totalAmount}">
+                    <img id="qrPayImg" src="${qrUrl}" alt="Mã VietQR chuyển khoản" width="170" height="170" loading="lazy">
+                    <div>
+                        <div class="qr-pay-title">Khách chuyển khoản? Quét mã VietQR</div>
+                        <div class="qr-pay-line">Ngân hàng: <strong>${bankId}</strong> — STK: <strong>${bankAccountNo}</strong></div>
+                        <div class="qr-pay-line">Chủ TK: <strong>${bankAccountName}</strong></div>
+                        <div class="qr-pay-line">Nội dung: <strong>${order.orderCode}</strong></div>
+                        <div class="qr-pay-amount">Số tiền: <span id="qrPayAmount"><fmt:formatNumber value="${order.totalAmount}" type="number" groupingUsed="true"/></span> đ</div>
+                        <small style="color:#64748b;">Mã QR tự cập nhật theo số tiền giảm giá bạn nhập.</small>
+                    </div>
+                </div>
                 <button type="submit" class="btn btn-success" style="padding:11px 22px;">
                     &#10004; Xác nhận Thanh toán &amp; Xuất Hóa đơn
                 </button>
             </form>
+            <script>
+                (function () {
+                    var panel = document.getElementById('qrPayPanel');
+                    var discountInput = document.querySelector('input[name="discount"]');
+                    if (!panel || !discountInput) return;
+                    var total = Number(panel.dataset.total) || 0;
+                    var timer;
+                    discountInput.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(function () {
+                            var pay = Math.max(0, total - (Number(discountInput.value) || 0));
+                            document.getElementById('qrPayAmount').textContent = pay.toLocaleString('vi-VN');
+                            document.getElementById('qrPayImg').src = panel.dataset.qrBase + '&amount=' + pay;
+                        }, 400);
+                    });
+                })();
+            </script>
         </c:otherwise>
     </c:choose>
 </div>

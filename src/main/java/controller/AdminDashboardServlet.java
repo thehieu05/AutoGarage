@@ -11,7 +11,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.Map;
 
 @WebServlet("/admin/dashboard")
 public class AdminDashboardServlet extends HttpServlet {
@@ -29,9 +32,40 @@ public class AdminDashboardServlet extends HttpServlet {
             request.setAttribute("pendingAppointments", appointmentDAO.findAll("PENDING"));
             request.setAttribute("recentOrders", repairOrderDAO.findAll("ALL"));
             request.setAttribute("lowStockParts", partDAO.findLowStock());
+
+            // Du lieu bieu do Chart.js: doanh thu 6 thang gan nhat + so luot xe theo nhom dich vu
+            Map<String, BigDecimal> revenue = invoiceDAO.getRevenueLastMonths(6);
+            Map<String, Integer> byCategory = repairOrderDAO.countOrdersByServiceCategory();
+            request.setAttribute("revenueLabels", toJsonStrings(revenue.keySet()));
+            request.setAttribute("revenueValues", toJsonNumbers(revenue.values()));
+            request.setAttribute("categoryLabels", toJsonStrings(byCategory.keySet()));
+            request.setAttribute("categoryValues", toJsonNumbers(byCategory.values()));
         } catch (SQLException e) {
             request.setAttribute("error", "Lỗi tải dữ liệu tổng quan: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/admin/dashboard.jsp").forward(request, response);
+    }
+
+    private static String toJsonStrings(Collection<String> items) {
+        StringBuilder sb = new StringBuilder("[");
+        for (String item : items) {
+            if (sb.length() > 1) {
+                sb.append(',');
+            }
+            sb.append('"').append(item.replace("\\", "\\\\").replace("\"", "\\\"")
+                    .replace("<", "\\u003c")).append('"');
+        }
+        return sb.append(']').toString();
+    }
+
+    private static String toJsonNumbers(Collection<? extends Number> items) {
+        StringBuilder sb = new StringBuilder("[");
+        for (Number n : items) {
+            if (sb.length() > 1) {
+                sb.append(',');
+            }
+            sb.append(n instanceof BigDecimal ? ((BigDecimal) n).toPlainString() : String.valueOf(n));
+        }
+        return sb.append(']').toString();
     }
 }

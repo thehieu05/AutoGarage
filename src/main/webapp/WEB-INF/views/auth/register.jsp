@@ -19,7 +19,7 @@
         <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.84rem;color:#cbd5e1;">
             Đã có tài khoản thành viên?
             <div style="margin-top:10px;">
-                <a class="btn btn-sm btn-ghost-dark" href="${pageContext.request.contextPath}/login">&larr; Quay lại Đăng nhập</a>
+                <a class="btn btn-sm btn-ghost-dark" href="${pageContext.request.contextPath}/login"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Quay lại Đăng nhập</a>
             </div>
         </div>
     </div>

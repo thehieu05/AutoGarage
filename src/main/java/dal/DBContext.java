@@ -24,9 +24,30 @@ public class DBContext {
             + "&useUnicode=true"
             + "&characterEncoding=UTF-8";
 
-    private static final String USER = "root";
-    // Doi mat khau ben duoi thanh mat khau tai khoan root trong MySQL Workbench cua ban
-    private static final String PASS = "12345678";
+    /*
+     * Tai khoan MySQL. Moi thanh vien KHONG can sua file nay:
+     * tao file src/main/java/db.properties (da .gitignore) voi noi dung, vi du:
+     *     db.user=root
+     *     db.password=123456      (de trong neu dung MySQL cua XAMPP)
+     * Neu khong co file, dung mac dinh ben duoi.
+     */
+    private static final String DEFAULT_USER = "root";
+    private static final String DEFAULT_PASS = "12345678";
+    private static final String USER;
+    private static final String PASS;
+
+    static {
+        java.util.Properties p = new java.util.Properties();
+        try (java.io.InputStream in = DBContext.class.getClassLoader().getResourceAsStream("db.properties")) {
+            if (in != null) {
+                p.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+        } catch (java.io.IOException ignored) {
+            // khong co file cau hinh rieng -> dung mac dinh
+        }
+        USER = p.getProperty("db.user", DEFAULT_USER).trim();
+        PASS = p.getProperty("db.password", DEFAULT_PASS).trim();
+    }
 
     private static final Random RANDOM = new Random();
     private static final DateTimeFormatter CODE_DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");

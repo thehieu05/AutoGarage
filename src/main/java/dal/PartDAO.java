@@ -152,4 +152,51 @@ public class PartDAO extends DBContext {
         adjustStock(partId, quantity);
         return null;
     }
+
+    // =====================================================================
+    // TIM KIEM + PHAN TRANG KHO PHU TUNG (onlyLowStock = chi hien phu tung sap het)
+    // =====================================================================
+    private static final String PART_SEARCH_WHERE =
+            " WHERE (? = '' OR part_code LIKE ? OR name LIKE ? OR brand LIKE ?) "
+          + " AND (? = 0 OR stock_quantity <= min_stock) ";
+
+    private int bindPartSearch(PreparedStatement ps, String keyword, boolean onlyLowStock) throws SQLException {
+        String kw = keyword == null ? "" : keyword.trim();
+        String like = "%" + kw + "%";
+        int i = 1;
+        ps.setString(i++, kw);
+        ps.setString(i++, like);
+        ps.setString(i++, like);
+        ps.setString(i++, like);
+        ps.setInt(i++, onlyLowStock ? 1 : 0);
+        return i;
+    }
+
+    public int countSearch(String keyword, boolean onlyLowStock) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM parts" + PART_SEARCH_WHERE;
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            bindPartSearch(ps, keyword, onlyLowStock);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    public List<Part> search(String keyword, boolean onlyLowStock, int offset, int limit) throws SQLException {
+        String sql = "SELECT * FROM parts" + PART_SEARCH_WHERE + " ORDER BY part_code ASC LIMIT ? OFFSET ?";
+        List<Part> list = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = bindPartSearch(ps, keyword, onlyLowStock);
+            ps.setInt(i++, limit);
+            ps.setInt(i, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
 }

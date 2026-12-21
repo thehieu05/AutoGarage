@@ -22,7 +22,7 @@
             <c:choose>
                 <c:when test="${sessionScope.currentUser.role == 'CUSTOMER'}">
                     <a class="btn btn-accent" href="${pageContext.request.contextPath}/customer/booking">
-                        Đặt lịch sửa chữa ngay &rarr;
+                        Đặt lịch sửa chữa ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                     <a class="btn btn-ghost-dark" href="${pageContext.request.contextPath}/customer/appointments">
                         Xem lịch hẹn của tôi
@@ -30,7 +30,7 @@
                 </c:when>
                 <c:when test="${sessionScope.currentUser.role == 'ADMIN'}">
                     <a class="btn btn-accent" href="${pageContext.request.contextPath}/admin/dashboard">
-                        Mở Dashboard Quản trị &rarr;
+                        Mở Dashboard Quản trị <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                     <a class="btn btn-ghost-dark" href="${pageContext.request.contextPath}/admin/appointments">
                         Duyệt lịch hẹn
@@ -38,12 +38,12 @@
                 </c:when>
                 <c:when test="${sessionScope.currentUser.role == 'MECHANIC'}">
                     <a class="btn btn-accent" href="${pageContext.request.contextPath}/mechanic/orders">
-                        Xem phiếu sửa chữa được giao &rarr;
+                        Xem phiếu sửa chữa được giao <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                 </c:when>
                 <c:otherwise>
                     <a class="btn btn-accent" href="${pageContext.request.contextPath}/register">
-                        Đăng ký &amp; Đặt lịch ngay &rarr;
+                        Đăng ký &amp; Đặt lịch ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                     <a class="btn btn-ghost-dark" href="${pageContext.request.contextPath}/login">
                         Đăng nhập hệ thống
@@ -162,23 +162,23 @@
         <a class="service-card service-card-link" data-category="${s.category}"
            href="${pageContext.request.contextPath}/service-detail?id=${s.id}">
             <div class="service-thumb">
-                <img src="${pageContext.request.contextPath}/assets/images/${s.imageFileName}" alt="${s.name}">
+                <img src="${not empty s.imageUrl ? s.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(s.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${s.imageFileName}'" alt="${s.name}">
                 <span class="service-thumb-cat">${s.category}</span>
                 <span class="service-thumb-code">${s.serviceCode}</span>
             </div>
             <div class="service-body">
                 <div>
-                    <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;color:#0f172a;">${s.name}</h3>
-                    <p style="font-size:0.86rem;color:#64748b;">${s.description}</p>
+                    <h3 class="service-title">${s.name}</h3>
+                    <p class="service-desc">${s.description}</p>
                 </div>
                 <div class="service-footer">
-                    <div>
-                        <div style="font-size:0.73rem;color:#64748b;">~${s.estimatedMinutes} phút</div>
+                    <div class="service-meta">
+                        <span class="service-duration"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Khoảng ${s.estimatedMinutes} phút</span>
                         <div class="service-price">
-                            <fmt:formatNumber value="${s.price}" type="number" groupingUsed="true"/> đ
+                            <fmt:formatNumber value="${s.price}" type="number" groupingUsed="true"/><span class="currency">đ</span>
                         </div>
                     </div>
-                    <span class="btn btn-sm btn-outline" style="color:#2563eb;border-color:#bfdbfe;">Xem chi tiết &rarr;</span>
+                    <span class="service-cta" aria-hidden="true"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
                 </div>
             </div>
         </a>
@@ -202,14 +202,14 @@
             </div>
         </div>
         <div class="gallery-card">
-            <img src="${pageContext.request.contextPath}/assets/images/srv-engine.jpg" alt="Chẩn đoán điện tử OBD-II">
+            <img src="https://images.pexels.com/photos/6870309/pexels-photo-6870309.jpeg?auto=compress&cs=tinysrgb&w=900" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/srv-engine.jpg'" alt="Chẩn đoán điện tử OBD-II">
             <div class="gallery-caption">
                 <strong>Thiết bị chẩn đoán lỗi ECU / OBD-II</strong>
                 <span>Đọc lỗi chính xác các dòng xe Toyota, Honda, Mazda, Ford, Hyundai...</span>
             </div>
         </div>
         <div class="gallery-card">
-            <img src="${pageContext.request.contextPath}/assets/images/srv-brake.jpg" alt="Khu kiểm tra gầm và phanh">
+            <img src="https://images.pexels.com/photos/3807695/pexels-photo-3807695.jpeg?auto=compress&cs=tinysrgb&w=900" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/srv-brake.jpg'" alt="Khu kiểm tra gầm và phanh">
             <div class="gallery-caption">
                 <strong>Khu bảo dưỡng Hệ thống Phanh &amp; Gầm</strong>
                 <span>Kiểm tra độ dày má phanh, láng đĩa phanh &amp; cân bằng động chính xác</span>

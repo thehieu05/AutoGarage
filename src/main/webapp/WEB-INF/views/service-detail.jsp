@@ -14,7 +14,7 @@
 
 <div class="service-detail-hero">
     <div class="service-detail-media">
-        <img src="${pageContext.request.contextPath}/assets/images/${service.imageFileName}"
+        <img src="${not empty service.imageUrl ? service.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(service.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${service.imageFileName}'"
              alt="${service.name}">
         <span class="service-media-badge">${service.category}</span>
     </div>
@@ -68,23 +68,23 @@
                 <c:when test="${sessionScope.currentUser.role == 'CUSTOMER'}">
                     <a class="btn btn-primary" style="flex:1;padding:13px 20px;font-size:0.96rem;"
                        href="${pageContext.request.contextPath}/customer/booking?serviceId=${service.id}">
-                        Đặt lịch dịch vụ này ngay &rarr;
+                        Đặt lịch dịch vụ này ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                 </c:when>
                 <c:when test="${not empty sessionScope.currentUser}">
                     <a class="btn btn-outline" style="flex:1;padding:13px 20px;"
                        href="${pageContext.request.contextPath}/home">
-                        &larr; Quay lại danh mục dịch vụ
+                        <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Quay lại danh mục dịch vụ
                     </a>
                 </c:when>
                 <c:otherwise>
                     <a class="btn btn-primary" style="flex:1;padding:13px 20px;font-size:0.96rem;"
                        href="${pageContext.request.contextPath}/login">
-                        Đăng nhập để đặt lịch dịch vụ này &rarr;
+                        Đăng nhập để đặt lịch dịch vụ này <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                 </c:otherwise>
             </c:choose>
-            <a class="btn btn-outline" href="${pageContext.request.contextPath}/home">&larr; Trang chủ</a>
+            <a class="btn btn-outline" href="${pageContext.request.contextPath}/home"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Trang chủ</a>
         </div>
     </div>
 </div>
@@ -149,7 +149,7 @@
             <c:forEach var="r" items="${relatedServices}" end="3">
                 <a class="service-card service-card-link" href="${pageContext.request.contextPath}/service-detail?id=${r.id}">
                     <div class="service-thumb">
-                        <img src="${pageContext.request.contextPath}/assets/images/${r.imageFileName}" alt="${r.name}">
+                        <img src="${not empty r.imageUrl ? r.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(r.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${r.imageFileName}'" alt="${r.name}">
                         <span class="service-thumb-cat">${r.category}</span>
                     </div>
                     <div class="service-body">
@@ -161,7 +161,7 @@
                             <div class="service-price">
                                 <fmt:formatNumber value="${r.price}" type="number" groupingUsed="true"/> đ
                             </div>
-                            <span style="font-size:0.82rem;font-weight:700;color:#2563eb;">Xem chi tiết &rarr;</span>
+                            <span style="font-size:0.82rem;font-weight:700;color:#2563eb;">Xem chi tiết <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </div>
                     </div>
                 </a>

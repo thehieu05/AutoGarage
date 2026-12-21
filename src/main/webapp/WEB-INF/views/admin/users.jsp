@@ -87,7 +87,7 @@
                         </td>
                         <td><strong>${u.username}</strong></td>
                         <td>${u.phone}<br><small style="color:#64748b;">${u.email}</small></td>
-                        <td><span class="badge badge-CONFIRMED">${u.role}</span></td>
+                        <td><span class="badge badge-ROLE-${u.role}">${u.roleLabel}</span></td>
                         <td>
                             <span class="badge ${u.active ? 'badge-ACTIVE' : 'badge-INACTIVE'}">
                                 ${u.active ? 'Hoạt động' : 'Đã khóa'}

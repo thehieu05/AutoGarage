@@ -10,8 +10,9 @@
         <p class="page-subtitle">Mẫu in chuẩn A4 — sẵn sàng xuất PDF hoặc in trực tiếp gửi khách hàng</p>
     </div>
     <div class="inline-form">
-        <button type="button" class="btn btn-primary" onclick="window.print()">&#128424; In Hóa đơn / Xuất PDF</button>
-        <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/invoices">&larr; Danh sách hóa đơn</a>
+        <button type="button" class="btn btn-primary" onclick="window.print()">&#128424; In Hóa đơn</button>
+        <button type="button" class="btn btn-success" onclick="savePdf()">&#128196; Lưu PDF</button>
+        <a class="btn btn-outline" href="${pageContext.request.contextPath}/admin/invoices"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Danh sách hóa đơn</a>
     </div>
 </div>
 
@@ -99,7 +100,18 @@
             TỔNG THANH TOÁN: <fmt:formatNumber value="${invoice.totalAmount}" type="number" groupingUsed="true"/> đ
         </div>
         <div style="font-size:0.84rem;color:#64748b;margin-top:6px;">
-            Phương thức thanh toán: <strong>${invoice.paymentMethod}</strong>
+            Phương thức thanh toán: <strong>${invoice.paymentMethodLabel}</strong>
+        </div>
+    </div>
+
+    <div class="invoice-qr">
+        <img src="${qrUrl}" alt="Mã VietQR" width="132" height="132">
+        <div>
+            <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Thông tin chuyển khoản (VietQR)</div>
+            <div>Ngân hàng: <strong>${bankId}</strong> — Số tài khoản: <strong>${bankAccountNo}</strong></div>
+            <div>Chủ tài khoản: <strong>${bankAccountName}</strong></div>
+            <div>Nội dung chuyển khoản: <strong>${invoice.invoiceCode}</strong></div>
+            <div style="color:#64748b;font-size:0.8rem;margin-top:4px;">Quét mã bằng ứng dụng ngân hàng bất kỳ — số tiền và nội dung được điền sẵn.</div>
         </div>
     </div>
 
@@ -114,5 +126,15 @@
         </div>
     </div>
 </div>
+
+<script>
+    // Mo hop thoai in cua trinh duyet voi ten file goi y = ma hoa don -> chon "Save as PDF / Microsoft Print to PDF"
+    function savePdf() {
+        var oldTitle = document.title;
+        document.title = '${invoice.invoiceCode}';
+        window.print();
+        setTimeout(function () { document.title = oldTitle; }, 1000);
+    }
+</script>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>

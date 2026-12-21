@@ -9,12 +9,14 @@
         <h1>Quản lý Hóa đơn &amp; Báo cáo Doanh thu</h1>
         <p class="page-subtitle">Tra cứu toàn bộ hóa đơn đã thanh toán và in lại phiếu giao khách hàng</p>
     </div>
-    <div class="search-box">
+    <form class="search-box search-form" method="get" action="${pageContext.request.contextPath}/admin/invoices">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input class="form-control" type="text" data-table-search="invoicesTable" placeholder="Tìm mã hóa đơn, biển số, khách hàng...">
-    </div>
+        <input class="form-control" type="search" name="q" value="<c:out value='${q}'/>" placeholder="Tìm mã HĐ, mã phiếu, khách, SĐT, biển số...">
+        <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+        <c:if test="${not empty q}"><a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/invoices">Xóa lọc</a></c:if>
+    </form>
 </div>
 
 <div class="stats-grid">
@@ -47,7 +49,7 @@
     <div class="stat-card warning">
         <div>
             <div class="stat-label">Số hóa đơn đã xuất</div>
-            <div class="stat-value">${invoices.size()}</div>
+            <div class="stat-value">${invoiceCount}</div>
         </div>
         <div class="stat-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -58,6 +60,12 @@
 </div>
 
 <div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span>Danh sách hóa đơn<c:if test="${not empty q}"> — kết quả cho "<c:out value="${q}"/>"</c:if></span>
+        <a class="btn btn-sm btn-success" href="${pageContext.request.contextPath}/admin/invoice-export?q=${qParam}">
+            &#128190; Xuất Excel (${totalItems} hóa đơn)
+        </a>
+    </div>
     <div class="table-wrap">
         <table id="invoicesTable">
             <thead>
@@ -82,7 +90,7 @@
                             <span class="license-plate" style="font-size:0.78rem;padding:1px 6px;margin-top:3px;">${inv.licensePlate}</span>
                             <small style="color:#64748b;"> ${inv.vehicleInfo}</small>
                         </td>
-                        <td><span class="badge badge-CONFIRMED">${inv.paymentMethod}</span></td>
+                        <td><span class="badge badge-CONFIRMED">${inv.paymentMethodLabel}</span></td>
                         <td class="text-right"><fmt:formatNumber value="${inv.discount}" type="number" groupingUsed="true"/> đ</td>
                         <td class="text-right"><strong style="color:#059669;"><fmt:formatNumber value="${inv.totalAmount}" type="number" groupingUsed="true"/> đ</strong></td>
                         <td><fmt:formatDate value="${inv.paidAt}" pattern="dd/MM/yyyy HH:mm"/></td>
@@ -94,6 +102,7 @@
             </tbody>
         </table>
     </div>
+    <%@ include file="/WEB-INF/views/common/pagination.jsp" %>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>

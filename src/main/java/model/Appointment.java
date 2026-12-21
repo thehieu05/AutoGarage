@@ -138,4 +138,19 @@ public class Appointment implements Serializable {
     public void setServices(List<Service> services) {
         this.services = services;
     }
+
+    /** Ten trang thai tieng Viet de hien thi tren giao dien. */
+    public String getStatusLabel() {
+        if (status == null) {
+            return "";
+        }
+        switch (status) {
+            case "PENDING": return "Chờ xác nhận";
+            case "CONFIRMED": return "Đã xác nhận";
+            case "IN_PROGRESS": return "Đang sửa tại xưởng";
+            case "COMPLETED": return "Hoàn thành";
+            case "CANCELLED": return "Đã hủy";
+            default: return status;
+        }
+    }
 }
