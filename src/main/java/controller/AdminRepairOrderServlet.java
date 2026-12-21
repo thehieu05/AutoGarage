@@ -37,17 +37,30 @@ public class AdminRepairOrderServlet extends HttpServlet {
                 Invoice invoice = invoiceDAO.findByRepairOrderId(orderId);
                 request.setAttribute("order", order);
                 request.setAttribute("invoice", invoice);
+                request.setAttribute("qrUrl", PaymentQr.imageUrl(order.getTotalAmount(), order.getOrderCode()));
+                request.setAttribute("qrBase", PaymentQr.baseUrl(order.getOrderCode()));
+                request.setAttribute("bankId", PaymentQr.BANK_ID);
+                request.setAttribute("bankAccountNo", PaymentQr.ACCOUNT_NO);
+                request.setAttribute("bankAccountName", PaymentQr.ACCOUNT_NAME);
                 request.setAttribute("mechanics", userDAO.findByRole("MECHANIC"));
                 request.setAttribute("allServices", serviceDAO.findAllActive());
                 request.setAttribute("allParts", partDAO.findAll());
                 request.getRequestDispatcher("/WEB-INF/views/admin/repair-order-detail.jsp").forward(request, response);
             } else {
                 String status = request.getParameter("status");
-                if (status == null || status.isEmpty()) {
-                    status = "ALL";
+                if (status == null || !java.util.Set.of("ALL", "RECEIVED", "DIAGNOSING", "REPAIRING", "COMPLETED", "PAID")
+                        .contains(status)) {
+                    status = "ALL"; // chi chap nhan trang thai hop le (tranh chen ma vao trang)
                 }
+                String q = PageHelper.keyword(request);
+                int total = repairOrderDAO.countSearch(status, q);
+                int page = Math.min(PageHelper.requestedPage(request), PageHelper.totalPages(total));
                 request.setAttribute("statusFilter", status);
-                request.setAttribute("orders", repairOrderDAO.findAll(status));
+                request.setAttribute("q", q);
+                request.setAttribute("orders",
+                        repairOrderDAO.search(status, q, PageHelper.offset(page), PageHelper.PAGE_SIZE));
+                PageHelper.apply(request, page, total, request.getContextPath() + "/admin/orders?status="
+                        + PageHelper.encode(status) + "&q=" + PageHelper.encode(q));
                 request.setAttribute("vehicles", vehicleDAO.findAll());
                 request.setAttribute("mechanics", userDAO.findByRole("MECHANIC"));
                 request.getRequestDispatcher("/WEB-INF/views/admin/repair-orders.jsp").forward(request, response);

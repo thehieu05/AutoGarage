@@ -45,10 +45,10 @@
                                 </td>
                                 <td><strong>${o.customerName}</strong><br><small style="color:#64748b;">${o.customerPhone}</small></td>
                                 <td style="max-width:300px;font-size:0.86rem;">${o.diagnosis}</td>
-                                <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                                <td><span class="badge badge-${o.status}">${o.statusLabel}</span></td>
                                 <td class="text-right">
                                     <a class="btn btn-sm btn-primary"
-                                       href="${pageContext.request.contextPath}/mechanic/order-detail?id=${o.id}">Xử lý phiếu &rarr;</a>
+                                       href="${pageContext.request.contextPath}/mechanic/order-detail?id=${o.id}">Xử lý phiếu <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                                 </td>
                             </tr>
                         </c:forEach>

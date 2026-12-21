@@ -99,4 +99,17 @@ public class User implements Serializable {
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
     }
+
+    /** Ten vai tro tieng Viet. */
+    public String getRoleLabel() {
+        if (role == null) {
+            return "";
+        }
+        switch (role) {
+            case "ADMIN": return "Quản trị viên";
+            case "MECHANIC": return "Kỹ thuật viên";
+            case "CUSTOMER": return "Khách hàng";
+            default: return role;
+        }
+    }
 }

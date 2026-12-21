@@ -21,3 +21,9 @@ desktop.ini
 
 # Keep project config (.project, .classpath, .settings/) and WEB-INF/lib/*.jar
 # so teammates can clone and import directly into Eclipse.
+
+# API key chatbot Gemini (khong day len GitHub)
+src/main/webapp/WEB-INF/gemini.properties
+
+# Mat khau MySQL rieng tung may (khong day len GitHub)
+src/main/java/db.properties

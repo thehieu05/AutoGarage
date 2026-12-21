@@ -83,7 +83,7 @@
                         <td><strong>${s.serviceCode}</strong></td>
                         <td>
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <img class="booking-srv-thumb" src="${pageContext.request.contextPath}/assets/images/${s.imageFileName}" alt="${s.name}">
+                                <img class="booking-srv-thumb" src="${not empty s.imageUrl ? s.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(s.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${s.imageFileName}'" alt="${s.name}">
                                 <div>
                                     <strong>${s.name}</strong><br>
                                     <small style="color:#64748b;">${s.description}</small>

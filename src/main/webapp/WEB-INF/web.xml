@@ -10,6 +10,11 @@
         <welcome-file>home</welcome-file>
     </welcome-file-list>
 
+    <mime-mapping>
+        <extension>webmanifest</extension>
+        <mime-type>application/manifest+json</mime-type>
+    </mime-mapping>
+
     <session-config>
         <session-timeout>60</session-timeout>
     </session-config>

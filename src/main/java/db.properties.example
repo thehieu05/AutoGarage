@@ -1,0 +1,3 @@
+# Copy file nay thanh db.properties roi sua mat khau MySQL cua may ban
+db.user=root
+db.password=123456

@@ -19,7 +19,7 @@
                 &nbsp;—&nbsp;
                 <span class="license-plate" style="font-size:0.85rem;padding:2px 8px;">${selectedOrder.licensePlate}</span>
             </div>
-            <span class="badge badge-${selectedOrder.status}">${selectedOrder.status}</span>
+            <span class="badge badge-${selectedOrder.status}">${selectedOrder.statusLabel}</span>
         </div>
 
         <div class="stepper">
@@ -78,7 +78,7 @@
                     &#10004; <strong>Hóa đơn ${selectedInvoice.invoiceCode}</strong> — Đã thanh toán
                     <strong><fmt:formatNumber value="${selectedInvoice.totalAmount}" type="number" groupingUsed="true"/> đ</strong>
                     (Giảm giá: <fmt:formatNumber value="${selectedInvoice.discount}" type="number" groupingUsed="true"/> đ •
-                    ${selectedInvoice.paymentMethod} •
+                    ${selectedInvoice.paymentMethodLabel} •
                     <fmt:formatDate value="${selectedInvoice.paidAt}" pattern="dd/MM/yyyy HH:mm"/>)
                 </span>
             </div>
@@ -116,7 +116,7 @@
                                 </td>
                                 <td>${not empty o.mechanicName ? o.mechanicName : 'Chờ phân công'}</td>
                                 <td><fmt:formatDate value="${o.receivedAt}" pattern="dd/MM/yyyy HH:mm"/></td>
-                                <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                                <td><span class="badge badge-${o.status}">${o.statusLabel}</span></td>
                                 <td class="text-right">
                                     <strong><fmt:formatNumber value="${o.totalAmount}" type="number" groupingUsed="true"/> đ</strong>
                                 </td>

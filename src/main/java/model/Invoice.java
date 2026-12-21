@@ -145,4 +145,17 @@ public class Invoice implements Serializable {
     public void setCreatedByName(String createdByName) {
         this.createdByName = createdByName;
     }
+
+    /** Ten phuong thuc thanh toan tieng Viet. */
+    public String getPaymentMethodLabel() {
+        if (paymentMethod == null) {
+            return "";
+        }
+        switch (paymentMethod) {
+            case "CASH": return "Tiền mặt";
+            case "BANK_TRANSFER": return "Chuyển khoản";
+            case "CARD": return "Quẹt thẻ";
+            default: return paymentMethod;
+        }
+    }
 }

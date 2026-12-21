@@ -9,12 +9,15 @@
         <h1>Quản lý Phiếu sửa chữa (Repair Orders)</h1>
         <p class="page-subtitle">Điều phối xe trong xưởng hoặc lập phiếu tiếp nhận nhanh cho khách vãng lai</p>
     </div>
-    <div class="search-box">
+    <form class="search-box search-form" method="get" action="${pageContext.request.contextPath}/admin/orders">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input class="form-control" type="text" data-table-search="adminOrdersTable" placeholder="Tìm mã phiếu, biển số, kỹ thuật viên...">
-    </div>
+        <input type="hidden" name="status" value="${statusFilter}">
+        <input class="form-control" type="search" name="q" value="<c:out value='${q}'/>" placeholder="Tìm mã phiếu, khách, SĐT, biển số, KTV...">
+        <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+        <c:if test="${not empty q}"><a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/orders?status=${statusFilter}">Xóa lọc</a></c:if>
+    </form>
 </div>
 
 <div class="card">
@@ -49,12 +52,12 @@
 </div>
 
 <div class="filter-tabs">
-    <a class="filter-tab ${statusFilter == 'ALL' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=ALL">Tất cả</a>
-    <a class="filter-tab ${statusFilter == 'RECEIVED' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=RECEIVED">Tiếp nhận</a>
-    <a class="filter-tab ${statusFilter == 'DIAGNOSING' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=DIAGNOSING">Kiểm tra</a>
-    <a class="filter-tab ${statusFilter == 'REPAIRING' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=REPAIRING">Đang sửa</a>
-    <a class="filter-tab ${statusFilter == 'COMPLETED' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=COMPLETED">Chờ thanh toán</a>
-    <a class="filter-tab ${statusFilter == 'PAID' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=PAID">Đã thanh toán</a>
+    <a class="filter-tab ${statusFilter == 'ALL' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=ALL&q=${qParam}">Tất cả</a>
+    <a class="filter-tab ${statusFilter == 'RECEIVED' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=RECEIVED&q=${qParam}">Tiếp nhận</a>
+    <a class="filter-tab ${statusFilter == 'DIAGNOSING' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=DIAGNOSING&q=${qParam}">Kiểm tra</a>
+    <a class="filter-tab ${statusFilter == 'REPAIRING' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=REPAIRING&q=${qParam}">Đang sửa</a>
+    <a class="filter-tab ${statusFilter == 'COMPLETED' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=COMPLETED&q=${qParam}">Chờ thanh toán</a>
+    <a class="filter-tab ${statusFilter == 'PAID' ? 'active' : ''}" href="${pageContext.request.contextPath}/admin/orders?status=PAID&q=${qParam}">Đã thanh toán</a>
 </div>
 
 <div class="card">
@@ -83,7 +86,7 @@
                         </td>
                         <td>${not empty o.mechanicName ? o.mechanicName : '-'}</td>
                         <td><fmt:formatDate value="${o.receivedAt}" pattern="dd/MM/yyyy HH:mm"/></td>
-                        <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                        <td><span class="badge badge-${o.status}">${o.statusLabel}</span></td>
                         <td class="text-right"><strong><fmt:formatNumber value="${o.totalAmount}" type="number" groupingUsed="true"/> đ</strong></td>
                         <td class="text-right">
                             <a class="btn btn-sm btn-primary"
@@ -94,6 +97,7 @@
             </tbody>
         </table>
     </div>
+    <%@ include file="/WEB-INF/views/common/pagination.jsp" %>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>

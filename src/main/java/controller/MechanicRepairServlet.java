@@ -30,7 +30,11 @@ public class MechanicRepairServlet extends HttpServlet {
             if ("/mechanic/order-detail".equals(path)) {
                 int orderId = Integer.parseInt(request.getParameter("id"));
                 RepairOrder order = repairOrderDAO.findByIdWithDetails(orderId);
-                if (order == null) {
+                if (order == null || !canAccess(user, order)) {
+                    if (order != null) {
+                        request.getSession().setAttribute("flashError",
+                                "Bạn không được phân công phiếu " + order.getOrderCode() + " nên không thể xem hoặc xử lý.");
+                    }
                     response.sendRedirect(request.getContextPath() + "/mechanic/orders");
                     return;
                 }
@@ -51,10 +55,18 @@ public class MechanicRepairServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        User user = (User) request.getSession().getAttribute("currentUser");
         int orderId = Integer.parseInt(request.getParameter("orderId"));
         String action = request.getParameter("action");
 
         try {
+            // Chan ky thuat vien sua phieu khong duoc phan cong (chong IDOR khi gui form gia mao)
+            RepairOrder target = repairOrderDAO.findByIdWithDetails(orderId);
+            if (target == null || !canAccess(user, target)) {
+                request.getSession().setAttribute("flashError", "Bạn không có quyền cập nhật phiếu sửa chữa này.");
+                response.sendRedirect(request.getContextPath() + "/mechanic/orders");
+                return;
+            }
             String error = null;
             if ("updateProgress".equals(action)) {
                 String diagnosis = request.getParameter("diagnosis");
@@ -98,5 +110,16 @@ public class MechanicRepairServlet extends HttpServlet {
             request.getSession().setAttribute("flashError", "Lỗi xử lý: " + e.getMessage());
         }
         response.sendRedirect(request.getContextPath() + "/mechanic/order-detail?id=" + orderId);
+    }
+
+    /** Ky thuat vien chi thao tac tren phieu duoc giao cho minh; ADMIN duoc xem tat ca. */
+    private boolean canAccess(User user, RepairOrder order) {
+        if (user == null) {
+            return false;
+        }
+        if ("ADMIN".equals(user.getRole())) {
+            return true;
+        }
+        return order.getMechanicId() != null && order.getMechanicId() == user.getId();
     }
 }

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<fmt:setLocale value="vi_VN" scope="request"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -11,6 +12,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="AutoGarage PRO – đặt lịch bảo dưỡng, sửa chữa ô tô trực tuyến, theo dõi tiến độ và hóa đơn minh bạch.">
+    <link rel="icon" type="image/svg+xml" href="${pageContext.request.contextPath}/assets/icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="${pageContext.request.contextPath}/assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="${pageContext.request.contextPath}/assets/icons/icon-192.png">
+    <link rel="manifest" href="${pageContext.request.contextPath}/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AutoGarage">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css">
 </head>
 <body>
@@ -65,7 +74,7 @@
                     <span class="user-avatar">${fn:substring(sessionScope.currentUser.fullName, 0, 1)}</span>
                     <span class="user-meta">
                         <span class="user-name">${sessionScope.currentUser.fullName}</span>
-                        <span class="role-pill">${sessionScope.currentUser.role}</span>
+                        <span class="role-pill">${sessionScope.currentUser.roleLabel}</span>
                     </span>
                 </div>
                 <a class="btn btn-sm btn-ghost-dark" href="${pageContext.request.contextPath}/logout">Thoát</a>

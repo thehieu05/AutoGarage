@@ -21,7 +21,15 @@ public class AdminPartServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            request.setAttribute("parts", partDAO.findAll());
+            String q = PageHelper.keyword(request);
+            boolean lowOnly = "1".equals(request.getParameter("low"));
+            int total = partDAO.countSearch(q, lowOnly);
+            int page = Math.min(PageHelper.requestedPage(request), PageHelper.totalPages(total));
+            request.setAttribute("q", q);
+            request.setAttribute("lowOnly", lowOnly);
+            request.setAttribute("parts", partDAO.search(q, lowOnly, PageHelper.offset(page), PageHelper.PAGE_SIZE));
+            PageHelper.apply(request, page, total, request.getContextPath() + "/admin/parts?q="
+                    + PageHelper.encode(q) + (lowOnly ? "&low=1" : ""));
             String editId = request.getParameter("editId");
             if (editId != null && !editId.isEmpty()) {
                 request.setAttribute("editPart", partDAO.findById(Integer.parseInt(editId)));
