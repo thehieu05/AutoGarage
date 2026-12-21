@@ -71,11 +71,93 @@
     </div>
 </div>
 
+<div class="grid-2 chart-grid">
+    <div class="card">
+        <div class="card-title">Doanh thu 6 tháng gần nhất</div>
+        <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+    </div>
+    <div class="card">
+        <div class="card-title">Lượt xe theo nhóm dịch vụ</div>
+        <div class="chart-box"><canvas id="categoryChart"></canvas></div>
+        <c:if test="${categoryValues == '[]'}">
+            <p class="chart-empty">Chưa có phiếu sửa chữa nào có dịch vụ.</p>
+        </c:if>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        if (typeof Chart === 'undefined') {
+            document.querySelectorAll('.chart-box').forEach(function (box) {
+                box.innerHTML = '<p class="chart-empty">Không tải được thư viện biểu đồ (cần kết nối Internet).</p>';
+            });
+            return;
+        }
+        Chart.defaults.font.family = "'Be Vietnam Pro', system-ui, sans-serif";
+        Chart.defaults.color = '#475569';
+        var money = function (v) { return Number(v).toLocaleString('vi-VN') + ' đ'; };
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: ${revenueLabels},
+                datasets: [{
+                    label: 'Doanh thu',
+                    data: ${revenueValues},
+                    backgroundColor: 'rgba(37, 99, 235, 0.85)',
+                    hoverBackgroundColor: '#1d4ed8',
+                    borderRadius: 6,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: function (ctx) { return money(ctx.parsed.y); } } }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' },
+                        ticks: { callback: function (v) { return v === 0 ? '0' : (v / 1e6).toLocaleString('vi-VN') + ' tr'; } }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ${categoryLabels},
+                datasets: [{
+                    data: ${categoryValues},
+                    backgroundColor: ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#64748b'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12, padding: 14 } },
+                    tooltip: { callbacks: { label: function (ctx) { return ' ' + ctx.label + ': ' + ctx.parsed + ' xe'; } } }
+                }
+            }
+        });
+    })();
+</script>
+
 <div class="grid-2">
     <div class="card">
         <div class="card-title">
             <span>Lịch hẹn mới chờ xác nhận</span>
-            <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/appointments?status=PENDING">Xử lý ngay &rarr;</a>
+            <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/appointments?status=PENDING">Xử lý ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <c:choose>
             <c:when test="${empty pendingAppointments}">
@@ -111,7 +193,7 @@
     <div class="card">
         <div class="card-title">
             <span>Cảnh báo phụ tùng sắp hết kho</span>
-            <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/parts">Nhập kho &rarr;</a>
+            <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/parts">Nhập kho <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <c:choose>
             <c:when test="${empty lowStockParts}">
@@ -144,7 +226,7 @@
 <div class="card">
     <div class="card-title">
         <span>Phiếu sửa chữa gần đây trong xưởng</span>
-        <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/orders">Xem toàn bộ &rarr;</a>
+        <a class="btn btn-sm btn-outline" href="${pageContext.request.contextPath}/admin/orders">Xem toàn bộ <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="table-wrap">
         <table>
@@ -166,7 +248,7 @@
                         <td>${o.customerName}</td>
                         <td><span class="license-plate" style="font-size:0.8rem;padding:2px 7px;">${o.licensePlate}</span></td>
                         <td>${not empty o.mechanicName ? o.mechanicName : '-'}</td>
-                        <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                        <td><span class="badge badge-${o.status}">${o.statusLabel}</span></td>
                         <td class="text-right"><strong><fmt:formatNumber value="${o.totalAmount}" type="number" groupingUsed="true"/> đ</strong></td>
                         <td class="text-right">
                             <a class="btn btn-sm btn-primary" href="${pageContext.request.contextPath}/admin/order-detail?id=${o.id}">Mở</a>

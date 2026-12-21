@@ -9,12 +9,15 @@
         <h1>Quản lý Kho Phụ tùng &amp; Vật tư</h1>
         <p class="page-subtitle">Theo dõi định mức tồn kho trực quan, nhập hàng nhanh và cảnh báo sắp hết phụ tùng</p>
     </div>
-    <div class="search-box">
+    <form class="search-box search-form" method="get" action="${pageContext.request.contextPath}/admin/parts">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input class="form-control" type="text" data-table-search="partsTable" placeholder="Tìm mã phụ tùng, tên, thương hiệu...">
-    </div>
+        <input class="form-control" type="search" name="q" value="<c:out value='${q}'/>" placeholder="Tìm mã, tên, thương hiệu phụ tùng...">
+        <button type="submit" class="btn btn-primary btn-sm">Tìm</button>
+        <label class="low-stock-toggle"><input type="checkbox" name="low" value="1" ${lowOnly ? 'checked' : ''} onchange="this.form.submit()"> Sắp hết</label>
+        <c:if test="${not empty q || lowOnly}"><a class="btn btn-outline btn-sm" href="${pageContext.request.contextPath}/admin/parts">Xóa lọc</a></c:if>
+    </form>
 </div>
 
 <div class="card">
@@ -121,6 +124,7 @@
             </tbody>
         </table>
     </div>
+    <%@ include file="/WEB-INF/views/common/pagination.jsp" %>
 </div>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>

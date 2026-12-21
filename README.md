@@ -1,57 +1,88 @@
 # AutoGarage — Hệ thống Quản lý Gara Ô tô & Đặt lịch Sửa chữa
 
-Đồ án môn **Phát triển ứng dụng với Java**, xây dựng theo đúng cấu trúc 3 package chuẩn **controller / dal / model** (`Servlet` + `DBContext / DAO` + `Model` + `JSP / EL / JSTL 2.0` + `JDBC MySQL`), triển khai trên **Eclipse Dynamic Web Project** và **Apache Tomcat 10+ (Jakarta EE)** kết nối **MySQL Workbench**.
+Đồ án môn **Phát triển ứng dụng với Java**, cấu trúc 3 package chuẩn **controller / dal / model** (`Servlet` + `DBContext / DAO` + `Model` + `JSP / EL / JSTL` + `JDBC MySQL`), chạy trên **Eclipse Dynamic Web Project** + **Apache Tomcat 10.1 (Jakarta EE)** + **MySQL**.
+
+**Tính năng nổi bật:** đặt lịch online · quản lý phiếu sửa chữa, kho phụ tùng, hóa đơn · Dashboard biểu đồ (Chart.js) · tìm kiếm + phân trang · xuất Excel / lưu PDF hóa đơn · mã QR VietQR · **chatbot tư vấn Gemini AI** đọc dữ liệu thật từ CSDL · cài đặt được như ứng dụng (PWA).
 
 ---
 
-## 1. Hướng dẫn tạo Cơ sở dữ liệu bằng MySQL Workbench
+## 1. Lấy code về máy (làm 1 lần)
 
-1. Mở **MySQL Workbench** và kết nối vào Local Instance (thường là `MySQL80`, user `root`).
-2. Chọn menu **File → Open SQL Script...** → chọn file `database/garage_db.sql`.
-3. Nhấn biểu tượng **Tia sét (⚡ Execute)** trên thanh công cụ để chạy toàn bộ script.
-4. Nhấn nút **Refresh** ở khung **Schemas** bên trái → bạn sẽ thấy database `garage_management` gồm **10 bảng** và **2 View thống kê** cùng dữ liệu mẫu đầy đủ.
-5. *(Tùy chọn để làm báo cáo)* Xuất sơ đồ ERD trực tiếp từ MySQL Workbench:
-   - Chọn **Database → Reverse Engineer...** → Next → nhập mật khẩu `root` → chọn schema `garage_management` → Next → Execute.
-   - MySQL Workbench sẽ tự động vẽ sơ đồ quan hệ EER Diagram chuẩn 10 bảng cho báo cáo đồ án.
-
----
-
-## 2. Cấu hình kết nối MySQL trong Java
-
-Mở file `src/main/java/dal/DBContext.java` và sửa mật khẩu `PASS` đúng với mật khẩu `root` trong MySQL Workbench trên máy của bạn:
-
-```java
-private static final String USER = "root";
-private static final String PASS = "123456"; // Đổi thành mật khẩu MySQL Workbench của bạn
+```bash
+cd ~/eclipse-workspace            # hoặc thư mục bất kỳ
+git clone https://github.com/thehieu05/AutoGarage.git
+cd AutoGarage
+git checkout dev                  # nhánh phát triển chung của nhóm
 ```
 
----
+Eclipse: **File → Import… → General → Existing Projects into Workspace** → chọn thư mục `AutoGarage` → **Finish**.
+Nếu báo thiếu `jakarta.servlet`: chuột phải project → **Properties → Targeted Runtimes** → tick **Apache Tomcat v10.1** → Apply.
 
-## 3. Thêm 3 thư viện `.jar` vào `src/main/webapp/WEB-INF/lib/`
+## 2. Tạo Cơ sở dữ liệu (làm 1 lần, mỗi máy tự chạy)
 
-Do dự án dùng **Eclipse Dynamic Web Project thuần** (đúng như trong slide `El-JSTL.pdf`), bạn tải 3 file `.jar` sau và chép vào thư mục `src/main/webapp/WEB-INF/lib/`:
+GitHub chỉ lưu file lệnh `database/garage_db.sql`, MySQL chạy riêng trên máy mỗi người. Chọn **1 trong 2 cách**:
 
-1. `jakarta.servlet.jsp.jstl-api-2.0.0.jar` — [Tải từ Maven Central](https://repo1.maven.org/maven2/jakarta/servlet/jsp/jstl/jakarta.servlet.jsp.jstl-api/2.0.0/jakarta.servlet.jsp.jstl-api-2.0.0.jar)
-2. `jakarta.servlet.jsp.jstl-2.0.0.jar` — [Tải từ Maven Central](https://repo1.maven.org/maven2/org/glassfish/web/jakarta.servlet.jsp.jstl/2.0.0/jakarta.servlet.jsp.jstl-2.0.0.jar)
-3. `mysql-connector-j-8.4.0.jar` — [Tải từ Maven Central](https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-connector-j-8.4.0.jar)
+- **MySQL Workbench:** File → Open SQL Script… → `database/garage_db.sql` → bấm **⚡ Execute**.
+- **XAMPP (không có Workbench):** mở XAMPP → **Start MySQL** → trong Eclipse mở `src/main/java/tools/DbSetup.java` → **Run → Run As → Java Application** (console báo `XONG!` là được).
 
----
+Khi nhóm sửa bảng/thêm cột: cập nhật `database/garage_db.sql`, push lên; các bạn khác pull về và chạy lại file này.
 
-## 4. Import và chạy dự án trong Eclipse + Apache Tomcat 10
+## 3. Cấu hình mật khẩu MySQL của máy bạn (KHÔNG sửa code)
 
-1. Mở **Eclipse IDE for Enterprise Java and Web Developers**.
-2. Chọn **File → Import... → General → Existing Projects into Workspace** → chọn thư mục `AutoGarage` → **Finish**.
-3. Cấu hình Server Runtime (nếu Eclipse báo thiếu `jakarta.servlet`):
-   - Click chuột phải vào project `AutoGarage` → **Properties** → **Targeted Runtimes** → tick chọn **Apache Tomcat v10.0** (hoặc **v10.1**) → **Apply and Close**.
-4. Click chuột phải vào project `AutoGarage` → **Run As → Run on Server** → chọn **Apache Tomcat 10**.
-5. Truy cập trình duyệt tại: `http://localhost:8080/AutoGarage/`
+Copy `src/main/java/db.properties.example` thành **`src/main/java/db.properties`** rồi sửa:
 
----
+```properties
+db.user=root
+db.password=123456     # mật khẩu root MySQL của máy bạn; dùng XAMPP thì để trống
+```
 
-## 5. Tài khoản Demo có sẵn trong CSDL
+File này đã `.gitignore` nên **mỗi người một mật khẩu, không ai bị đè**. Không có file thì mặc định `root / 12345678`.
+
+## 4. Chạy web
+
+Chuột phải project → **Run As → Run on Server** → **Tomcat v10.1** → mở `http://localhost:8080/AutoGarage/`
+
+> Sửa code mà web không đổi: chọn project → nhấn **F5** (Refresh) → tab Servers → **Restart**.
+> Nên bật 1 lần: **Window → Preferences → General → Workspace → ✔ Refresh using native hooks or polling**.
+
+## 5. Bật chatbot Gemini (tùy chọn, miễn phí)
+
+1. Lấy key tại <https://aistudio.google.com/apikey> → **Create API key**.
+2. Copy `src/main/webapp/WEB-INF/gemini.properties.example` thành **`gemini.properties`** (cùng thư mục), dán key vào `gemini.api.key=`.
+3. Restart Tomcat. Chatbot hiện **"Gemini AI • Trực tuyến"** là thành công.
+
+Không có key chatbot vẫn chạy (chế độ offline trả lời từ CSDL). `gemini.properties` đã `.gitignore` — **tuyệt đối không commit API key**.
+
+## 6. Tài khoản Demo có sẵn trong CSDL
 
 | Vai trò | Tên đăng nhập | Mật khẩu | Chức năng chính |
 | :--- | :--- | :--- | :--- |
 | **Quản trị / Lễ tân (ADMIN)** | `admin` | `admin123` | Dashboard, duyệt lịch hẹn, tiếp nhận xe, phân công KTV, quản lý dịch vụ/kho phụ tùng/tài khoản, lập & in hóa đơn |
 | **Kỹ thuật viên (MECHANIC)** | `tho1` (hoặc `tho2`, `tho3`) | `123456` | Xem phiếu được giao, cập nhật chẩn đoán & tiến độ, thêm dịch vụ và xuất phụ tùng (tự động trừ kho) |
 | **Khách hàng (CUSTOMER)** | `khach1` (hoặc `khach2`, `khach3`) | `123456` | Quản lý xe cá nhân, đặt lịch sửa chữa trực tuyến, theo dõi/hủy lịch hẹn, xem lịch sử sửa chữa & hóa đơn |
+
+---
+
+## 7. Quy trình làm việc nhóm với Git
+
+| Nhánh | Dùng để |
+| :--- | :--- |
+| `main` | Bản ổn định để nộp / demo. **Không code trực tiếp.** |
+| `dev` | Nhánh chung, gộp code của cả nhóm. |
+| `feature/<ten>-<chuc-nang>` | Nhánh riêng mỗi người, VD `feature/vy-dat-lich`. |
+
+```bash
+# Bắt đầu một việc mới
+git checkout dev
+git pull                                   # lấy code mới nhất
+git checkout -b feature/ten-ban-chuc-nang  # tạo nhánh riêng
+
+# Làm xong -> lưu và đẩy lên
+git add .
+git commit -m "Them chuc nang ..."
+git push -u origin feature/ten-ban-chuc-nang
+```
+
+Sau đó lên GitHub tạo **Pull Request** từ nhánh của bạn vào `dev`, nhờ 1 bạn xem rồi **Merge**. Khi `dev` chạy ổn, nhóm trưởng tạo PR `dev → main`.
+
+Cập nhật code của người khác về máy: `git checkout dev && git pull`, rồi trong nhánh của mình: `git merge dev`.

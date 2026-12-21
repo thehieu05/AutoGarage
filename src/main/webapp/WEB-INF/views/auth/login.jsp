@@ -38,7 +38,7 @@
                 <input id="password" class="form-control" type="password" name="password" placeholder="Nhập mật khẩu..." required>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:0.96rem;margin-top:4px;">
-                Đăng nhập ngay &rarr;
+                Đăng nhập ngay <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
         </form>
 

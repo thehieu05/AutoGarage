@@ -193,4 +193,19 @@ public class RepairOrder implements Serializable {
     public void setParts(List<RepairOrderPart> parts) {
         this.parts = parts;
     }
+
+    /** Ten trang thai tieng Viet de hien thi tren giao dien. */
+    public String getStatusLabel() {
+        if (status == null) {
+            return "";
+        }
+        switch (status) {
+            case "RECEIVED": return "Đã tiếp nhận";
+            case "DIAGNOSING": return "Đang kiểm tra";
+            case "REPAIRING": return "Đang sửa chữa";
+            case "COMPLETED": return "Chờ thanh toán";
+            case "PAID": return "Đã thanh toán";
+            default: return status;
+        }
+    }
 }

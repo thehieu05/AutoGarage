@@ -107,4 +107,29 @@ public class Service implements Serializable {
         }
         return "hero-garage.jpg";
     }
+
+    /**
+     * Anh minh hoa rieng cho tung dich vu (anh mien phi ban quyen tu Pexels - pexels.com/license).
+     * Dich vu moi them (khong co trong danh sach) se dung anh theo nhom dich vu trong /assets/images/.
+     */
+    private static final java.util.Map<String, Integer> PEXELS_PHOTO_BY_CODE = java.util.Map.of(
+            "DV01", 13065697,  // Thay dau dong co
+            "DV02", 10490621,  // Bao duong tong the khoang may
+            "DV03", 34277926,  // Cum phanh dia
+            "DV04", 6074540,   // Dieu hoa trong xe
+            "DV05", 4116198,   // Chan doan bang may tinh bang
+            "DV06", 3806288,   // Can chinh banh xe
+            "DV07", 6473244,   // Ac quy
+            "DV08", 5233279    // Danh bong son
+    );
+
+    /** Link anh hien thi (anh online rieng cho dich vu, neu khong co thi dung anh cuc bo). */
+    public String getImageUrl() {
+        Integer photoId = serviceCode == null ? null : PEXELS_PHOTO_BY_CODE.get(serviceCode.trim().toUpperCase());
+        if (photoId == null) {
+            return null;
+        }
+        return "https://images.pexels.com/photos/" + photoId + "/pexels-photo-" + photoId
+                + ".jpeg?auto=compress&cs=tinysrgb&w=800";
+    }
 }

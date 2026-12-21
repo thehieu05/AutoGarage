@@ -61,7 +61,7 @@
                                 <small style="color:#64748b;">Ghi chú: ${a.notes}</small>
                             </c:if>
                         </td>
-                        <td><span class="badge badge-${a.status}">${a.status}</span></td>
+                        <td><span class="badge badge-${a.status}">${a.statusLabel}</span></td>
                         <td>
                             <c:if test="${a.status == 'PENDING'}">
                                 <div class="inline-form">

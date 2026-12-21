@@ -4,6 +4,8 @@ import model.*;
 
 import java.math.BigDecimal;
 import java.sql.*;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -515,5 +517,76 @@ public class RepairOrderDAO extends DBContext {
             ps.setInt(1, orderId);
             ps.executeUpdate();
         }
+    }
+
+    // =====================================================================
+    // TIM KIEM + PHAN TRANG (LIMIT/OFFSET) CHO TRANG QUAN LY PHIEU SUA CHUA
+    // =====================================================================
+    private static final String ORDER_SEARCH_WHERE =
+            " WHERE (? = 'ALL' OR ro.status = ?) "
+          + " AND (? = '' OR ro.order_code LIKE ? OR c.full_name LIKE ? OR c.phone LIKE ? "
+          + "      OR v.license_plate LIKE ? OR m.full_name LIKE ?) ";
+
+    private int bindOrderSearch(PreparedStatement ps, String status, String keyword) throws SQLException {
+        String st = (status == null || status.isEmpty()) ? "ALL" : status;
+        String kw = keyword == null ? "" : keyword.trim();
+        String like = "%" + kw + "%";
+        int i = 1;
+        ps.setString(i++, st);
+        ps.setString(i++, st);
+        ps.setString(i++, kw);
+        for (int k = 0; k < 5; k++) {
+            ps.setString(i++, like);
+        }
+        return i;
+    }
+
+    public int countSearch(String status, String keyword) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM repair_orders ro "
+                   + "JOIN users c ON ro.customer_id = c.id "
+                   + "JOIN vehicles v ON ro.vehicle_id = v.id "
+                   + "LEFT JOIN users m ON ro.mechanic_id = m.id " + ORDER_SEARCH_WHERE;
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            bindOrderSearch(ps, status, keyword);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
+    public List<RepairOrder> search(String status, String keyword, int offset, int limit) throws SQLException {
+        String sql = BASE_SELECT + ORDER_SEARCH_WHERE
+                   + " ORDER BY FIELD(ro.status, 'RECEIVED', 'DIAGNOSING', 'REPAIRING', 'COMPLETED', 'PAID'), ro.received_at DESC "
+                   + " LIMIT ? OFFSET ?";
+        List<RepairOrder> list = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = bindOrderSearch(ps, status, keyword);
+            ps.setInt(i++, limit);
+            ps.setInt(i, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
+    /** Thong ke so phieu sua chua (so luot xe) theo nhom dich vu - dung cho bieu do Dashboard. */
+    public Map<String, Integer> countOrdersByServiceCategory() throws SQLException {
+        String sql = "SELECT s.category, COUNT(DISTINCT ros.repair_order_id) AS total "
+                   + "FROM repair_order_services ros JOIN services s ON ros.service_id = s.id "
+                   + "GROUP BY s.category ORDER BY total DESC";
+        Map<String, Integer> result = new LinkedHashMap<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                result.put(rs.getString("category"), rs.getInt("total"));
+            }
+        }
+        return result;
     }
 }
