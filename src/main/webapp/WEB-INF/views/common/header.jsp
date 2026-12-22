@@ -3,14 +3,14 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <fmt:setLocale value="vi_VN" scope="request"/>
-<%-- Doi so phien ban moi lan sua CSS/JS de trinh duyet tai file moi (khong dung ban cu trong cache) --%>
-<c:set var="assetVersion" value="3.0" scope="application"/>
+<%-- đổi số khi sửa css, js --%>
+<c:set var="phienBan" value="3.0" scope="application"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${not empty pageTitle ? pageTitle : 'AutoGarage PRO'} — Quản lý Gara Ô tô</title>
+    <title>${not empty tieuDeTrang ? tieuDeTrang : 'AutoGarage PRO'} — Quản lý Gara Ô tô</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Saira:wdth,wght@75..100,500..800&display=swap" rel="stylesheet">
@@ -22,11 +22,11 @@
     <link rel="manifest" href="${pageContext.request.contextPath}/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="AutoGarage">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=${applicationScope.assetVersion}">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/theme.css?v=${applicationScope.assetVersion}">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/style.css?v=${applicationScope.phienBan}">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/theme.css?v=${applicationScope.phienBan}">
 </head>
-<body class="${sessionScope.currentUser.role == 'ADMIN' || sessionScope.currentUser.role == 'MECHANIC' ? 'staff' : 'guest'} ${pageTitle == 'Trang chủ' ? 'home' : ''}">
-<%-- Bo icon dung chung cho menu --%>
+<body class="${sessionScope.nguoiDung.quyen == 'ADMIN' || sessionScope.nguoiDung.quyen == 'MECHANIC' ? 'staff' : 'guest'} ${tieuDeTrang == 'Trang chủ' ? 'home' : ''}">
+<%-- icon menu --%>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
@@ -62,18 +62,18 @@
     <div id="navLinks" class="nav-links">
         <a href="${pageContext.request.contextPath}/home"><svg class="nico" aria-hidden="true"><use href="#i-home"/></svg>Trang chủ</a>
 
-        <c:if test="${sessionScope.currentUser.role == 'CUSTOMER'}">
+        <c:if test="${sessionScope.nguoiDung.quyen == 'CUSTOMER'}">
             <a href="${pageContext.request.contextPath}/customer/booking"><svg class="nico" aria-hidden="true"><use href="#i-plus"/></svg>Đặt lịch</a>
             <a href="${pageContext.request.contextPath}/customer/appointments"><svg class="nico" aria-hidden="true"><use href="#i-calendar"/></svg>Lịch hẹn</a>
             <a href="${pageContext.request.contextPath}/customer/vehicles"><svg class="nico" aria-hidden="true"><use href="#i-car"/></svg>Xe của tôi</a>
             <a href="${pageContext.request.contextPath}/customer/history"><svg class="nico" aria-hidden="true"><use href="#i-history"/></svg>Lịch sử</a>
         </c:if>
 
-        <c:if test="${sessionScope.currentUser.role == 'MECHANIC'}">
+        <c:if test="${sessionScope.nguoiDung.quyen == 'MECHANIC'}">
             <a href="${pageContext.request.contextPath}/mechanic/orders"><svg class="nico" aria-hidden="true"><use href="#i-wrench"/></svg>Phiếu được giao</a>
         </c:if>
 
-        <c:if test="${sessionScope.currentUser.role == 'ADMIN'}">
+        <c:if test="${sessionScope.nguoiDung.quyen == 'ADMIN'}">
             <a href="${pageContext.request.contextPath}/admin/dashboard"><svg class="nico" aria-hidden="true"><use href="#i-gauge"/></svg>Dashboard</a>
             <a href="${pageContext.request.contextPath}/admin/appointments"><svg class="nico" aria-hidden="true"><use href="#i-calendar"/></svg>Lịch hẹn</a>
             <a href="${pageContext.request.contextPath}/admin/orders"><svg class="nico" aria-hidden="true"><use href="#i-wrench"/></svg>Phiếu sửa</a>
@@ -86,12 +86,12 @@
 
     <div class="nav-user">
         <c:choose>
-            <c:when test="${not empty sessionScope.currentUser}">
+            <c:when test="${not empty sessionScope.nguoiDung}">
                 <div class="user-chip">
-                    <span class="user-avatar">${fn:substring(sessionScope.currentUser.fullName, 0, 1)}</span>
+                    <span class="user-avatar">${fn:substring(sessionScope.nguoiDung.hoTen, 0, 1)}</span>
                     <span class="user-meta">
-                        <span class="user-name">${sessionScope.currentUser.fullName}</span>
-                        <span class="role-pill">${sessionScope.currentUser.roleLabel}</span>
+                        <span class="user-name">${sessionScope.nguoiDung.hoTen}</span>
+                        <span class="role-pill">${sessionScope.nguoiDung.tenQuyen}</span>
                     </span>
                 </div>
                 <a class="btn btn-sm btn-ghost-dark" href="${pageContext.request.contextPath}/logout">Thoát</a>
@@ -105,20 +105,20 @@
 </nav>
 
 <main class="container fade-in">
-    <c:if test="${not empty sessionScope.flashSuccess}">
+    <c:if test="${not empty sessionScope.thongBao}">
         <div class="alert alert-success alert-dismissible">
-            <span>&#10004; ${sessionScope.flashSuccess}</span>
+            <span>&#10004; ${sessionScope.thongBao}</span>
         </div>
-        <c:remove var="flashSuccess" scope="session"/>
+        <c:remove var="thongBao" scope="session"/>
     </c:if>
-    <c:if test="${not empty sessionScope.flashError}">
+    <c:if test="${not empty sessionScope.thongBaoLoi}">
         <div class="alert alert-danger alert-dismissible">
-            <span>&#9888; ${sessionScope.flashError}</span>
+            <span>&#9888; ${sessionScope.thongBaoLoi}</span>
         </div>
-        <c:remove var="flashError" scope="session"/>
+        <c:remove var="thongBaoLoi" scope="session"/>
     </c:if>
-    <c:if test="${not empty error}">
+    <c:if test="${not empty loi}">
         <div class="alert alert-danger">
-            <span>&#9888; ${error}</span>
+            <span>&#9888; ${loi}</span>
         </div>
     </c:if>

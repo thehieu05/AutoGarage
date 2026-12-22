@@ -23,9 +23,9 @@ Nếu báo thiếu `jakarta.servlet`: chuột phải project → **Properties �
 GitHub chỉ lưu file lệnh `database/garage_db.sql`, MySQL chạy riêng trên máy mỗi người. Chọn **1 trong 2 cách**:
 
 - **MySQL Workbench:** File → Open SQL Script… → `database/garage_db.sql` → bấm **⚡ Execute**.
-- **XAMPP (không có Workbench):** mở XAMPP → **Start MySQL** → trong Eclipse mở `src/main/java/tools/DbSetup.java` → **Run → Run As → Java Application** (console báo `XONG!` là được).
+- **XAMPP (không có Workbench):** mở XAMPP → **Start MySQL** → trong Eclipse mở `src/main/java/tools/TaoCSDL.java` → **Run → Run As → Java Application** (console báo `XONG!` là được).
 
-**Đã có CSDL từ bản cũ?** Không cần chạy lại file này: khi web khởi động, `SchemaUpgradeListener` tự tạo các bảng mới (giống `database/upgrade_v2.sql`), dữ liệu cũ giữ nguyên.
+**Đã có CSDL từ bản cũ?** Không cần chạy lại file này: khi web khởi động, `TaoBangListener` tự tạo các bảng mới (giống `database/upgrade_v2.sql`), dữ liệu cũ giữ nguyên.
 
 Khi nhóm sửa bảng/thêm cột: cập nhật `database/garage_db.sql`, push lên; các bạn khác pull về và chạy lại file này.
 
@@ -39,6 +39,8 @@ db.password=123456     # mật khẩu root MySQL của máy bạn; dùng XAMPP t
 ```
 
 File này đã `.gitignore` nên **mỗi người một mật khẩu, không ai bị đè**. Không có file thì mặc định `root / 12345678`.
+
+Muốn mã QR thanh toán hiện đúng tài khoản nhận tiền: copy `thanhtoan.properties.example` thành **`thanhtoan.properties`** (cùng thư mục) rồi điền ngân hàng, số tài khoản, tên. File này cũng không đưa lên git.
 
 ## 4. Chạy web
 

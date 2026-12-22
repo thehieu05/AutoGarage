@@ -1,6 +1,5 @@
-// AutoGarage PRO - Interactive UI Enhancements
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Highlight active navigation link automatically
+    // tô đậm menu đang mở
     const currentPath = window.location.pathname;
     document.querySelectorAll('.nav-links a').forEach(link => {
         const href = link.getAttribute('href');
@@ -11,14 +10,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // 2. Mobile nav toggle
+    // menu trên điện thoại
     const navToggle = document.getElementById('navToggle');
     const navLinks = document.getElementById('navLinks');
     if (navToggle && navLinks) {
         navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
     }
 
-    // 3. Auto-dismiss flash alerts after 5 seconds
+    // tự ẩn thông báo
     document.querySelectorAll('.alert-dismissible').forEach(el => {
         setTimeout(() => {
             el.style.transition = 'opacity 0.4s ease';
@@ -27,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 5000);
     });
 
-    // 4. Live booking estimator (total price, count, estimated minutes + card highlight)
+    // tính tổng tiền khi chọn dịch vụ
     const serviceCheckboxes = document.querySelectorAll('input[name="serviceIds"]');
     const estimateEl = document.getElementById('estimatedTotal');
     const countEl = document.getElementById('selectedCount');
@@ -57,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
         updateBookingSummary();
     }
 
-    // 5. Home page service category filter + keyword search
+    // lọc, tìm dịch vụ
     const filterButtons = document.querySelectorAll('[data-filter-cat]');
     const serviceCards = document.querySelectorAll('.service-card[data-category]');
     const homeSearch = document.getElementById('serviceSearchInput');
@@ -88,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
         homeSearch.addEventListener('input', applyServiceFilter);
     }
 
-    // 6. Instant table search for Admin / Mechanic / Customer tables
+    // tìm trong bảng
     document.querySelectorAll('[data-table-search]').forEach(input => {
         const tableId = input.dataset.tableSearch;
         const table = document.getElementById(tableId);
@@ -101,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 7. Quick-fill demo credentials on Login page
+    // điền tài khoản demo
     document.querySelectorAll('[data-demo-user]').forEach(btn => {
         btn.addEventListener('click', () => {
             const u = document.getElementById('username');
@@ -114,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 8. Hien dan cac khoi khi cuon toi (tat neu nguoi dung chon giam chuyen dong)
+    // hiện dần khi cuộn
     if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const io = new IntersectionObserver(entries => entries.forEach(en => {
             if (en.isIntersecting) {

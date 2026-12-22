@@ -14,37 +14,30 @@ import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 import java.util.Random;
 
-/**
- * Lop co so ket noi CSDL MySQL qua JDBC.
- * Cac lop DAO trong package dal ke thua DBContext va dung chung bien connection.
- *
- * Mo ket noi: ngay trong constructor. Dong ket noi: ConnectionFilter goi closeConnection() khi xu ly xong
- * moi request (neu khong dong, MySQL se bao "Too many connections" sau mot luc chay).
- */
+// kết nối CSDL
 public class DBContext {
     protected Connection connection;
 
-    // Cac DAO tao trong cung mot request dung chung 1 ket noi
-    private static final ThreadLocal<Connection> CURRENT = new ThreadLocal<>();
+    // dùng chung 1 kết nối trong 1 request
+    private static final ThreadLocal<Connection> KET_NOI_HIEN_TAI = new ThreadLocal<>();
 
-    private static final Random RANDOM = new Random();
-    private static final DateTimeFormatter CODE_DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    private static final Random NGAU_NHIEN = new Random();
+    private static final DateTimeFormatter DINH_DANG_NGAY = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     public DBContext() {
-        // Tai khoan MySQL doc tu src/main/java/db.properties (moi may mot file, khong day len git).
-        // Khong co file do thi dung mac dinh root / 12345678.
-        Properties config = loadConfig();
-        String name = config.getProperty("db.user", "root").trim();
-        String pass = config.getProperty("db.password", "12345678").trim();
+        // đọc tài khoản MySQL từ db.properties
+        Properties cauHinh = docCauHinh();
+        String ten = cauHinh.getProperty("db.user", "root").trim();
+        String pass = cauHinh.getProperty("db.password", "12345678").trim();
         String url = "jdbc:mysql://localhost:3306/garage_management"
                 + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh"
                 + "&useUnicode=true&characterEncoding=UTF-8";
         try {
-            connection = CURRENT.get();
+            connection = KET_NOI_HIEN_TAI.get();
             if (connection == null || connection.isClosed()) {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                connection = DriverManager.getConnection(url, name, pass);
-                CURRENT.set(connection);
+                connection = DriverManager.getConnection(url, ten, pass);
+                KET_NOI_HIEN_TAI.set(connection);
             }
         } catch (ClassNotFoundException | SQLException e) {
             e.printStackTrace();
@@ -52,10 +45,10 @@ public class DBContext {
         }
     }
 
-    /** Dong ket noi cua request hien tai. */
+    // đóng kết nối
     public static void closeConnection() {
-        Connection c = CURRENT.get();
-        CURRENT.remove();
+        Connection c = KET_NOI_HIEN_TAI.get();
+        KET_NOI_HIEN_TAI.remove();
         if (c != null) {
             try {
                 c.close();
@@ -65,7 +58,8 @@ public class DBContext {
         }
     }
 
-    private static Properties loadConfig() {
+    // đọc file db.properties
+    private static Properties docCauHinh() {
         Properties p = new Properties();
         try (InputStream in = DBContext.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (in != null) {
@@ -77,15 +71,16 @@ public class DBContext {
         return p;
     }
 
-    public static String hashPassword(String rawPassword) {
-        if (rawPassword == null) {
+    // mã hóa mật khẩu SHA-256
+    public static String maHoaMatKhau(String matKhauNhap) {
+        if (matKhauNhap == null) {
             return "";
         }
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hashedBytes = md.digest(rawPassword.getBytes(StandardCharsets.UTF_8));
+            byte[] mangMaHoa = md.digest(matKhauNhap.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
-            for (byte b : hashedBytes) {
+            for (byte b : mangMaHoa) {
                 sb.append(String.format("%02x", b));
             }
             return sb.toString();
@@ -94,16 +89,18 @@ public class DBContext {
         }
     }
 
-    public static boolean matchesPassword(String rawPassword, String storedHash) {
-        if (rawPassword == null || storedHash == null) {
+    // so sánh mật khẩu
+    public static boolean dungMatKhau(String matKhauNhap, String matKhauDaLuu) {
+        if (matKhauNhap == null || matKhauDaLuu == null) {
             return false;
         }
-        return hashPassword(rawPassword).equalsIgnoreCase(storedHash.trim());
+        return maHoaMatKhau(matKhauNhap).equalsIgnoreCase(matKhauDaLuu.trim());
     }
 
-    public static String generateCode(String prefix) {
-        String datePart = LocalDateTime.now().format(CODE_DATE_FMT);
-        int randomPart = 100 + RANDOM.nextInt(900);
-        return prefix + "-" + datePart + "-" + randomPart;
+    // tạo mã phiếu, mã hóa đơn
+    public static String taoMa(String tienTo) {
+        String phanNgay = LocalDateTime.now().format(DINH_DANG_NGAY);
+        int phanNgauNhien = 100 + NGAU_NHIEN.nextInt(900);
+        return tienTo + "-" + phanNgay + "-" + phanNgauNhien;
     }
 }

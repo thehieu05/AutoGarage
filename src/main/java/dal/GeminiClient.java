@@ -14,125 +14,114 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-/**
- * Ket noi Google Gemini API (goi REST truc tiep bang java.net.http - khong can them thu vien .jar).
- *
- * Cau hinh API key (lay mien phi tai https://aistudio.google.com/apikey) theo 1 trong 2 cach:
- *   1. File /WEB-INF/gemini.properties : gemini.api.key=AIza....
- *   2. Bien moi truong GEMINI_API_KEY (uu tien hon file).
- * Neu chua co key, chatbot tu chuyen sang che do tra loi offline tu du lieu CSDL.
- */
+// gọi Gemini API
 public class GeminiClient {
 
-    private static final String ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
-    /** Thu lan luot cac model; "latest" la ten tu dong tro toi ban Flash moi nhat cua Google. */
-    private static final String[] DEFAULT_MODELS = {"gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"};
+    private static final String DUONG_DAN_API = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
+    // thử lần lượt từng model
+    private static final String[] DANH_SACH_MODEL = {"gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash-lite", "gemini-2.5-flash"};
 
-    private final String apiKey;
-    private final List<String> models = new ArrayList<>();
+    private final String khoaApi;
+    private final List<String> dsModel = new ArrayList<>();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
-    /** Mot luot hoi/dap trong lich su hoi thoai. role = "user" hoac "model". */
+    // 1 lượt chat
     public static class Turn {
-        public final String role;
-        public final String text;
+        public final String vaiTro;
+        public final String noiDung;
 
-        public Turn(String role, String text) {
-            this.role = "model".equals(role) ? "model" : "user";
-            this.text = text == null ? "" : text;
+        public Turn(String vaiTro, String noiDung) {
+            this.vaiTro = "model".equals(vaiTro) ? "model" : "user";
+            this.noiDung = noiDung == null ? "" : noiDung;
         }
     }
 
-    public GeminiClient(InputStream propertiesStream) {
+    public GeminiClient(InputStream fileCauHinh) {
         Properties props = new Properties();
-        if (propertiesStream != null) {
-            try (InputStream in = propertiesStream) {
+        if (fileCauHinh != null) {
+            try (InputStream in = fileCauHinh) {
                 props.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
-            } catch (IOException ignored) {
-                // khong doc duoc file cau hinh -> dung che do offline
+            } catch (IOException boQua) {
             }
         }
-        String envKey = System.getenv("GEMINI_API_KEY");
-        String key = (envKey != null && !envKey.isBlank()) ? envKey : props.getProperty("gemini.api.key", "");
-        this.apiKey = key.trim();
+        String khoaMoiTruong = System.getenv("GEMINI_API_KEY");
+        String khoa = (khoaMoiTruong != null && !khoaMoiTruong.isBlank()) ? khoaMoiTruong : props.getProperty("gemini.api.key", "");
+        this.khoaApi = khoa.trim();
 
-        String configured = props.getProperty("gemini.model", "").trim();
-        if (!configured.isEmpty()) {
-            models.add(configured);
+        String modelCauHinh = props.getProperty("gemini.model", "").trim();
+        if (!modelCauHinh.isEmpty()) {
+            dsModel.add(modelCauHinh);
         }
-        for (String m : DEFAULT_MODELS) {
-            if (!models.contains(m)) {
-                models.add(m);
+        for (String m : DANH_SACH_MODEL) {
+            if (!dsModel.contains(m)) {
+                dsModel.add(m);
             }
         }
     }
 
-    public boolean isConfigured() {
-        return !apiKey.isEmpty() && !apiKey.startsWith("DAN_API_KEY");
+    // kiểm tra đã có API key chưa
+    public boolean daCauHinh() {
+        return !khoaApi.isEmpty() && !khoaApi.startsWith("DAN_API_KEY");
     }
 
-    /**
-     * Gui cau hoi kem "kien thuc nen" (system instruction) va lich su hoi thoai toi Gemini.
-     * @return cau tra loi dang van ban
-     * @throws IOException khi loi mang / het han muc / key sai (servlet se chuyen sang che do offline)
-     */
-    public String generate(String systemInstruction, List<Turn> history) throws IOException, InterruptedException {
-        IOException last = null;
-        for (String model : models) {
-            // thinkingBudget = 0 (tat "suy nghi") chi dung cho dong 2.5; dong moi hon bao loi 400 neu gui kem.
-            // Gap loi 400 thi gui lai ban toi gian, chi co cau hoi.
-            HttpResponse<String> res = send(model, buildRequestJson(systemInstruction, history, true, model.contains("2.5")));
+    // gửi câu hỏi và nhận câu trả lời
+    public String traLoi(String duLieuGara, List<Turn> lichSu) throws IOException, InterruptedException {
+        IOException loiCuoi = null;
+        for (String tenModel : dsModel) {
+            // model 2.5 mới tắt được thinking
+            // lỗi 400 thì gửi bản rút gọn
+            HttpResponse<String> res = guiYeuCau(tenModel, taoJson(duLieuGara, lichSu, true, tenModel.contains("2.5")));
             if (res.statusCode() == 400) {
-                res = send(model, buildRequestJson(systemInstruction, history, false, false));
+                res = guiYeuCau(tenModel, taoJson(duLieuGara, lichSu, false, false));
             }
             if (res.statusCode() == 200) {
-                String text = extractText(res.body());
-                if (text != null && !text.isBlank()) {
-                    return text.trim();
+                String noiDung = layNoiDung(res.body());
+                if (noiDung != null && !noiDung.isBlank()) {
+                    return noiDung.trim();
                 }
-                last = new IOException("Gemini tra ve noi dung rong (model " + model + ")");
+                loiCuoi = new IOException("Gemini tra ve noi dung rong (model " + tenModel + ")");
             } else {
-                last = new IOException("Gemini HTTP " + res.statusCode() + " (model " + model + "): " + shorten(res.body()));
+                loiCuoi = new IOException("Gemini HTTP " + res.statusCode() + " (model " + tenModel + "): " + rutGon(res.body()));
                 if (res.statusCode() == 401 || res.statusCode() == 403) {
-                    break;   // key sai / bi khoa: thu model khac cung vo ich
+                    break;   // key sai thì dừng
                 }
             }
         }
-        throw last != null ? last : new IOException("Khong goi duoc Gemini");
+        throw loiCuoi != null ? loiCuoi : new IOException("Khong goi duoc Gemini");
     }
 
-    private HttpResponse<String> send(String model, String body) throws IOException, InterruptedException {
-        HttpRequest req = HttpRequest.newBuilder(URI.create(String.format(ENDPOINT, model)))
+    // gửi request đến Gemini
+    private HttpResponse<String> guiYeuCau(String tenModel, String body) throws IOException, InterruptedException {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(String.format(DUONG_DAN_API, tenModel)))
                 .timeout(Duration.ofSeconds(25))
                 .header("Content-Type", "application/json; charset=UTF-8")
-                .header("x-goog-api-key", apiKey)
+                .header("x-goog-api-key", khoaApi)
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
         return http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 
-    // ------------------------------------------------------------------ JSON
-
-    private static String buildRequestJson(String systemInstruction, List<Turn> history,
-                                           boolean withConfig, boolean noThinking) {
+    // tạo nội dung JSON gửi đi
+    private static String taoJson(String duLieuGara, List<Turn> lichSu,
+                                           boolean coCauHinh, boolean tatSuyNghi) {
         StringBuilder sb = new StringBuilder(4096);
-        sb.append("{\"system_instruction\":{\"parts\":[{\"text\":").append(quote(systemInstruction)).append("}]},");
+        sb.append("{\"system_instruction\":{\"parts\":[{\"text\":").append(boDauNhay(duLieuGara)).append("}]},");
         sb.append("\"contents\":[");
-        boolean first = true;
-        for (Turn t : history) {
-            if (t.text.isBlank()) {
+        boolean dauTien = true;
+        for (Turn t : lichSu) {
+            if (t.noiDung.isBlank()) {
                 continue;
             }
-            if (!first) {
+            if (!dauTien) {
                 sb.append(',');
             }
-            first = false;
-            sb.append("{\"role\":\"").append(t.role).append("\",\"parts\":[{\"text\":").append(quote(t.text)).append("}]}");
+            dauTien = false;
+            sb.append("{\"role\":\"").append(t.vaiTro).append("\",\"parts\":[{\"text\":").append(boDauNhay(t.noiDung)).append("}]}");
         }
         sb.append(']');
-        if (withConfig) {
+        if (coCauHinh) {
             sb.append(",\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":2048");
-            if (noThinking) {
+            if (tatSuyNghi) {
                 sb.append(",\"thinkingConfig\":{\"thinkingBudget\":0}");
             }
             sb.append('}');
@@ -141,7 +130,8 @@ public class GeminiClient {
         return sb.toString();
     }
 
-    public static String quote(String s) {
+    // xử lý ký tự đặc biệt trong JSON
+    public static String boDauNhay(String s) {
         StringBuilder sb = new StringBuilder(s.length() + 16).append('"');
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -163,10 +153,10 @@ public class GeminiClient {
         return sb.append('"').toString();
     }
 
-    /** Lay candidates[0].content.parts[*].text tu JSON tra ve. */
+    // lấy nội dung trả lời từ JSON
     @SuppressWarnings("unchecked")
-    static String extractText(String json) {
-        Object root = new Parser(json).parseValue();
+    static String layNoiDung(String json) {
+        Object root = new Parser(json).docGiaTri();
         if (!(root instanceof Map)) {
             return null;
         }
@@ -174,16 +164,16 @@ public class GeminiClient {
         if (!(cands instanceof List) || ((List<?>) cands).isEmpty()) {
             return null;
         }
-        Object content = ((Map<String, Object>) ((List<?>) cands).get(0)).get("content");
-        if (!(content instanceof Map)) {
+        Object noiDung = ((Map<String, Object>) ((List<?>) cands).get(0)).get("content");
+        if (!(noiDung instanceof Map)) {
             return null;
         }
-        Object parts = ((Map<String, Object>) content).get("parts");
-        if (!(parts instanceof List)) {
+        Object dsPhuTung = ((Map<String, Object>) noiDung).get("parts");
+        if (!(dsPhuTung instanceof List)) {
             return null;
         }
         StringBuilder out = new StringBuilder();
-        for (Object p : (List<?>) parts) {
+        for (Object p : (List<?>) dsPhuTung) {
             if (p instanceof Map && ((Map<?, ?>) p).get("text") instanceof String
                     && !Boolean.TRUE.equals(((Map<?, ?>) p).get("thought"))) {
                 out.append((String) ((Map<?, ?>) p).get("text"));
@@ -192,12 +182,13 @@ public class GeminiClient {
         return out.toString();
     }
 
-    private static String shorten(String s) {
+    // cắt ngắn thông báo lỗi
+    private static String rutGon(String s) {
         s = s == null ? "" : s.replaceAll("\\s+", " ");
         return s.length() > 300 ? s.substring(0, 300) + "..." : s;
     }
 
-    /** Bo phan tich JSON toi gian (doi tuong, mang, chuoi, so, true/false/null). */
+    // đọc JSON
     private static final class Parser {
         private final String s;
         private int i;
@@ -206,20 +197,20 @@ public class GeminiClient {
             this.s = s;
         }
 
-        Object parseValue() {
+        Object docGiaTri() {
             skip();
             if (i >= s.length()) {
                 return null;
             }
             char c = s.charAt(i);
             if (c == '{') {
-                return parseObject();
+                return docDoiTuong();
             }
             if (c == '[') {
-                return parseArray();
+                return docMang();
             }
             if (c == '"') {
-                return parseString();
+                return docChuoi();
             }
             if (s.startsWith("true", i)) {
                 i += 4;
@@ -233,27 +224,27 @@ public class GeminiClient {
                 i += 4;
                 return null;
             }
-            int start = i;
+            int batDau = i;
             while (i < s.length() && "+-0123456789.eE".indexOf(s.charAt(i)) >= 0) {
                 i++;
             }
-            return s.substring(start, i);
+            return s.substring(batDau, i);
         }
 
-        private Map<String, Object> parseObject() {
+        private Map<String, Object> docDoiTuong() {
             Map<String, Object> m = new LinkedHashMap<>();
             i++;
             skip();
-            if (peek() == '}') {
+            if (kyTuHienTai() == '}') {
                 i++;
                 return m;
             }
             while (i < s.length()) {
                 skip();
-                String key = parseString();
+                String khoa = docChuoi();
                 skip();
-                i++; // ':'
-                m.put(key, parseValue());
+                i++;
+                m.put(khoa, docGiaTri());
                 skip();
                 char c = s.charAt(i++);
                 if (c == '}') {
@@ -263,28 +254,28 @@ public class GeminiClient {
             return m;
         }
 
-        private List<Object> parseArray() {
-            List<Object> list = new ArrayList<>();
+        private List<Object> docMang() {
+            List<Object> danhSach = new ArrayList<>();
             i++;
             skip();
-            if (peek() == ']') {
+            if (kyTuHienTai() == ']') {
                 i++;
-                return list;
+                return danhSach;
             }
             while (i < s.length()) {
-                list.add(parseValue());
+                danhSach.add(docGiaTri());
                 skip();
                 char c = s.charAt(i++);
                 if (c == ']') {
                     break;
                 }
             }
-            return list;
+            return danhSach;
         }
 
-        private String parseString() {
+        private String docChuoi() {
             StringBuilder sb = new StringBuilder();
-            i++; // mo ngoac kep
+            i++;
             while (i < s.length()) {
                 char c = s.charAt(i++);
                 if (c == '"') {
@@ -311,7 +302,7 @@ public class GeminiClient {
             return sb.toString();
         }
 
-        private char peek() {
+        private char kyTuHienTai() {
             return i < s.length() ? s.charAt(i) : '\0';
         }
 

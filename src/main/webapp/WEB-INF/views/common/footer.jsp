@@ -12,10 +12,10 @@
     </div>
 </footer>
 
-<%-- ===================== CHATBOT TU VAN (Gemini AI) ===================== --%>
+<%-- chatbot --%>
 <div id="agChat" class="ag-chat no-print"
      data-endpoint="${pageContext.request.contextPath}/chatbot"
-     data-user="${not empty sessionScope.currentUser ? sessionScope.currentUser.id : 'guest'}">
+     data-user="${not empty sessionScope.nguoiDung ? sessionScope.nguoiDung.id : 'guest'}">
     <section class="ag-chat-panel" role="dialog" aria-label="Trợ lý AutoGarage" aria-hidden="true">
         <header class="ag-chat-head">
             <div class="ag-chat-avatar" aria-hidden="true">
@@ -36,8 +36,8 @@
         <div class="ag-chat-body" aria-live="polite">
             <div class="ag-msg ag-msg-bot ag-welcome">
                 <div class="ag-bubble">
-                    <p>Xin chào<c:if test="${not empty sessionScope.currentUser}"> <strong><c:out value="${sessionScope.currentUser.fullName}"/></strong></c:if> 👋</p>
-                    <p>Em là trợ lý ảo của AutoGarage PRO. Em có thể báo giá, tư vấn triệu chứng xe, hướng dẫn đặt lịch<c:if test="${sessionScope.currentUser.role == 'CUSTOMER'}"> và tra cứu lịch hẹn của anh/chị</c:if>.</p>
+                    <p>Xin chào<c:if test="${not empty sessionScope.nguoiDung}"> <strong><c:out value="${sessionScope.nguoiDung.hoTen}"/></strong></c:if> 👋</p>
+                    <p>Em là trợ lý ảo của AutoGarage PRO. Em có thể báo giá, tư vấn triệu chứng xe, hướng dẫn đặt lịch<c:if test="${sessionScope.nguoiDung.quyen == 'CUSTOMER'}"> và tra cứu lịch hẹn của anh/chị</c:if>.</p>
                 </div>
             </div>
             <div class="ag-chat-chips">
@@ -45,7 +45,7 @@
                 <button type="button" data-q="Phanh xe kêu ken két khi đạp thì bị gì?">Phanh kêu ken két</button>
                 <button type="button" data-q="Điều hòa ô tô không mát phải làm sao?">Điều hòa không mát</button>
                 <button type="button" data-q="Hướng dẫn đặt lịch sửa xe">Cách đặt lịch</button>
-                <c:if test="${sessionScope.currentUser.role == 'CUSTOMER'}">
+                <c:if test="${sessionScope.nguoiDung.quyen == 'CUSTOMER'}">
                     <button type="button" data-q="Lịch hẹn của tôi thế nào rồi?">Lịch hẹn của tôi</button>
                 </c:if>
                 <button type="button" data-q="Gara làm việc mấy giờ, ở đâu?">Giờ làm việc &amp; địa chỉ</button>
@@ -67,8 +67,8 @@
     </button>
 </div>
 
-<script src="${pageContext.request.contextPath}/assets/js/app.js?v=${applicationScope.assetVersion}"></script>
-<script src="${pageContext.request.contextPath}/assets/js/chatbot.js?v=${applicationScope.assetVersion}"></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js?v=${applicationScope.phienBan}"></script>
+<script src="${pageContext.request.contextPath}/assets/js/chatbot.js?v=${applicationScope.phienBan}"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {

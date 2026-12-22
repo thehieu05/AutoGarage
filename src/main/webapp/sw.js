@@ -1,4 +1,3 @@
-/* Service worker toi gian: cho phep "Cai dat ung dung" (PWA) va hien trang thong bao khi mat mang. */
 const CACHE = 'autogarage-v3';
 const OFFLINE_URL = 'offline.html';
 const PRECACHE = [OFFLINE_URL, 'assets/css/style.css', 'assets/icons/icon-192.png'];
@@ -16,7 +15,7 @@ self.addEventListener('fetch', (e) => {
     const req = e.request;
     if (req.method !== 'GET') return;
     if (req.mode === 'navigate') {
-        // Trang luon lay moi tu may chu (du lieu dong), mat mang thi hien trang offline
+        // mất mạng thì hiện offline.html
         e.respondWith(fetch(req).catch(() => caches.match(OFFLINE_URL)));
         return;
     }
