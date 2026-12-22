@@ -21,25 +21,26 @@ import java.util.List;
 @WebServlet(urlPatterns = {"/admin/invoices", "/admin/invoice-print", "/admin/invoice-export"})
 public class AdminInvoiceServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final InvoiceDAO invoiceDAO = new InvoiceDAO();
-    private final RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        InvoiceDAO invoiceDAO = new InvoiceDAO();
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
         String path = request.getServletPath();
         try {
             if ("/admin/invoice-print".equals(path)) {
                 int id = Integer.parseInt(request.getParameter("id"));
-                Invoice invoice = invoiceDAO.findById(id);
+                Invoice invoice = invoiceDAO.getById(id);
                 if (invoice == null) {
                     response.sendRedirect(request.getContextPath() + "/admin/invoices");
                     return;
                 }
-                RepairOrder order = repairOrderDAO.findByIdWithDetails(invoice.getRepairOrderId());
+                RepairOrder order = repairOrderDAO.getByIdWithDetails(invoice.getRepairOrderId());
                 request.setAttribute("invoice", invoice);
                 request.setAttribute("order", order);
                 request.setAttribute("qrUrl", PaymentQr.imageUrl(invoice.getTotalAmount(), invoice.getInvoiceCode()));
+                TrackingHelper.apply(request, order.getOrderCode());
                 request.setAttribute("bankId", PaymentQr.BANK_ID);
                 request.setAttribute("bankAccountNo", PaymentQr.ACCOUNT_NO);
                 request.setAttribute("bankAccountName", PaymentQr.ACCOUNT_NAME);
@@ -67,6 +68,7 @@ public class AdminInvoiceServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        InvoiceDAO invoiceDAO = new InvoiceDAO();
         User admin = (User) request.getSession().getAttribute("currentUser");
         try {
             int orderId = Integer.parseInt(request.getParameter("orderId"));
@@ -90,6 +92,7 @@ public class AdminInvoiceServlet extends HttpServlet {
      */
     private void exportCsv(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, IOException {
+        InvoiceDAO invoiceDAO = new InvoiceDAO();
         String q = PageHelper.keyword(request);
         List<Invoice> invoices = invoiceDAO.search(q, 0, 0);
         SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");

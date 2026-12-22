@@ -10,20 +10,28 @@ import model.User;
 import model.Vehicle;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 @WebServlet("/customer/vehicles")
 public class CustomerVehicleServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final VehicleDAO vehicleDAO = new VehicleDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        VehicleDAO vehicleDAO = new VehicleDAO();
         User user = (User) request.getSession().getAttribute("currentUser");
         try {
-            request.setAttribute("vehicles", vehicleDAO.findByCustomerId(user.getId()));
-        } catch (SQLException e) {
+            request.setAttribute("vehicles", vehicleDAO.getByCustomerId(user.getId()));
+            // Nhac bao duong theo km: tim san goi bao duong nho (5.000 km) va lon (40.000 km) de "Dat lich 1 cham"
+            for (model.Service s : new dal.ServiceDAO().getAllActive()) {
+                String name = s.getName() == null ? "" : s.getName();
+                if (name.contains("40.000")) {
+                    request.setAttribute("majorServiceId", s.getId());
+                } else if (name.contains("5.000")) {
+                    request.setAttribute("minorServiceId", s.getId());
+                }
+            }
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải danh sách xe: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/customer/vehicles.jsp").forward(request, response);
@@ -32,6 +40,7 @@ public class CustomerVehicleServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        VehicleDAO vehicleDAO = new VehicleDAO();
         User user = (User) request.getSession().getAttribute("currentUser");
         String action = request.getParameter("action");
 
@@ -55,12 +64,13 @@ public class CustomerVehicleServlet extends HttpServlet {
                 String mileageStr = request.getParameter("mileage");
                 v.setMileage((mileageStr != null && !mileageStr.isEmpty()) ? Integer.parseInt(mileageStr) : 0);
 
-                String error = (v.getId() > 0) ? vehicleDAO.updateVehicle(v) : vehicleDAO.addVehicle(v);
+                boolean isUpdate = v.getId() > 0;
+                String error = isUpdate ? vehicleDAO.updateVehicle(v) : vehicleDAO.addVehicle(v);
                 if (error != null) {
                     request.getSession().setAttribute("flashError", error);
                 } else {
                     request.getSession().setAttribute("flashSuccess",
-                            v.getId() > 0 ? "Cập nhật thông tin xe thành công!" : "Thêm xe mới thành công!");
+                            isUpdate ? "Cập nhật thông tin xe thành công!" : "Thêm xe mới thành công!");
                 }
             }
         } catch (Exception e) {

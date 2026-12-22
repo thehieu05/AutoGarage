@@ -8,19 +8,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 @WebServlet("/admin/users")
 public class AdminUserServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        UserDAO userDAO = new UserDAO();
         try {
-            request.setAttribute("users", userDAO.findAll());
-        } catch (SQLException e) {
+            request.setAttribute("users", userDAO.getAll());
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải danh sách người dùng: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/admin/users.jsp").forward(request, response);
@@ -29,6 +28,7 @@ public class AdminUserServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        UserDAO userDAO = new UserDAO();
         String action = request.getParameter("action");
         try {
             if ("toggle".equals(action)) {

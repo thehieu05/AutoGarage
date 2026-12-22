@@ -29,7 +29,7 @@
                                 <span class="license-plate">${v.licensePlate}</span>
                                 <span class="spec-pill">Đời ${v.manufactureYear}</span>
                             </div>
-                            <h3 style="font-size:1.08rem;font-weight:800;color:#0f172a;">${v.brand} ${v.model}</h3>
+                            <h3 style="font-size:1.08rem;font-weight:800;color:#101c18;">${v.brand} ${v.model}</h3>
                             <div class="vehicle-specs">
                                 <c:if test="${not empty v.color}">
                                     <span class="spec-pill">Màu: ${v.color}</span>
@@ -38,10 +38,21 @@
                                     ODO: <fmt:formatNumber value="${v.mileage}" type="number" groupingUsed="true"/> km
                                 </span>
                             </div>
+                            <div class="km-reminder km-${v.serviceUrgency}">
+                                <div class="km-head">
+                                    <span>Bảo dưỡng tiếp theo: <strong><fmt:formatNumber value="${v.nextServiceKm}" type="number"/> km</strong></span>
+                                    <span>còn <fmt:formatNumber value="${v.kmToNextService}" type="number"/> km</span>
+                                </div>
+                                <div class="km-bar"><i style="width:${v.serviceProgress}%"></i></div>
+                                <c:set var="svcId" value="${v.majorServiceNext ? majorServiceId : minorServiceId}"/>
+                                <c:if test="${v.serviceUrgency != 'ok' && not empty svcId}">
+                                    <a class="btn btn-sm btn-accent" href="${pageContext.request.contextPath}/customer/booking?vehicleId=${v.id}&serviceId=${svcId}">Đặt lịch bảo dưỡng</a>
+                                </c:if>
+                            </div>
                         </div>
 
-                        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px dashed #e2e8f0;">
-                            <a class="btn btn-sm btn-primary" href="${pageContext.request.contextPath}/customer/booking">Đặt lịch xe này</a>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px dashed #dde5e1;">
+                            <a class="btn btn-sm btn-primary" href="${pageContext.request.contextPath}/customer/booking?vehicleId=${v.id}">Đặt lịch xe này</a>
                             <form method="post" action="${pageContext.request.contextPath}/customer/vehicles"
                                   onsubmit="return confirm('Xóa xe ${v.licensePlate} khỏi danh sách?');" style="display:inline;">
                                 <input type="hidden" name="action" value="delete">

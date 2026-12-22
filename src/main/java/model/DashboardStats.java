@@ -16,6 +16,16 @@ public class DashboardStats implements Serializable {
     public DashboardStats() {
     }
 
+    public DashboardStats(int pendingAppointments, int activeRepairOrders, int totalCustomers, int lowStockPartsCount,
+            BigDecimal monthlyRevenue, BigDecimal totalRevenue) {
+        this.pendingAppointments = pendingAppointments;
+        this.activeRepairOrders = activeRepairOrders;
+        this.totalCustomers = totalCustomers;
+        this.lowStockPartsCount = lowStockPartsCount;
+        this.monthlyRevenue = monthlyRevenue;
+        this.totalRevenue = totalRevenue;
+    }
+
     public int getPendingAppointments() {
         return pendingAppointments;
     }
@@ -62,5 +72,13 @@ public class DashboardStats implements Serializable {
 
     public void setTotalRevenue(BigDecimal totalRevenue) {
         this.totalRevenue = totalRevenue;
+    }
+
+    @Override
+    public String toString() {
+        return "DashboardStats [pendingAppointments=" + pendingAppointments
+                + ", activeRepairOrders=" + activeRepairOrders + ", totalCustomers=" + totalCustomers
+                + ", lowStockPartsCount=" + lowStockPartsCount + ", monthlyRevenue=" + monthlyRevenue
+                + ", totalRevenue=" + totalRevenue + "]";
     }
 }

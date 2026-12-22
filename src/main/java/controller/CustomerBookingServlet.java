@@ -12,7 +12,6 @@ import model.User;
 
 import java.io.IOException;
 import java.sql.Date;
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,19 +19,19 @@ import java.util.List;
 @WebServlet(urlPatterns = {"/customer/booking", "/customer/appointments"})
 public class CustomerBookingServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final AppointmentDAO appointmentDAO = new AppointmentDAO();
-    private final VehicleDAO vehicleDAO = new VehicleDAO();
-    private final ServiceDAO serviceDAO = new ServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
+        VehicleDAO vehicleDAO = new VehicleDAO();
+        ServiceDAO serviceDAO = new ServiceDAO();
         User user = (User) request.getSession().getAttribute("currentUser");
         String path = request.getServletPath();
         try {
             if ("/customer/booking".equals(path)) {
-                request.setAttribute("vehicles", vehicleDAO.findByCustomerId(user.getId()));
-                request.setAttribute("services", serviceDAO.findAllActive());
+                request.setAttribute("vehicles", vehicleDAO.getByCustomerId(user.getId()));
+                request.setAttribute("services", serviceDAO.getAllActive());
                 request.setAttribute("minDate", LocalDate.now().toString());
                 String preServiceId = request.getParameter("serviceId");
                 if (preServiceId != null && !preServiceId.isEmpty()) {
@@ -41,12 +40,21 @@ public class CustomerBookingServlet extends HttpServlet {
                     } catch (NumberFormatException ignored) {
                     }
                 }
+                // Dat lich 1 cham tu nhac bao duong / chatbot: dien san xe va mo ta trieu chung
+                String preVehicleId = request.getParameter("vehicleId");
+                if (preVehicleId != null && preVehicleId.matches("\\d+")) {
+                    request.setAttribute("preselectedVehicleId", Integer.parseInt(preVehicleId));
+                }
+                String preNotes = request.getParameter("notes");
+                if (preNotes != null && !preNotes.isBlank()) {
+                    request.setAttribute("prefilledNotes", preNotes.length() > 500 ? preNotes.substring(0, 500) : preNotes);
+                }
                 request.getRequestDispatcher("/WEB-INF/views/customer/booking.jsp").forward(request, response);
             } else {
-                request.setAttribute("appointments", appointmentDAO.findByCustomerId(user.getId()));
+                request.setAttribute("appointments", appointmentDAO.getByCustomerId(user.getId()));
                 request.getRequestDispatcher("/WEB-INF/views/customer/my-appointments.jsp").forward(request, response);
             }
-        } catch (SQLException e) {
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải dữ liệu: " + e.getMessage());
             request.getRequestDispatcher("/WEB-INF/views/customer/my-appointments.jsp").forward(request, response);
         }
@@ -55,6 +63,7 @@ public class CustomerBookingServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
         User user = (User) request.getSession().getAttribute("currentUser");
         String action = request.getParameter("action");
 

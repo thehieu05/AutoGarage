@@ -88,7 +88,7 @@
                         <td>
                             <strong>${inv.customerName}</strong><br>
                             <span class="license-plate" style="font-size:0.78rem;padding:1px 6px;margin-top:3px;">${inv.licensePlate}</span>
-                            <small style="color:#64748b;"> ${inv.vehicleInfo}</small>
+                            <small style="color:#5a6a63;"> ${inv.vehicleInfo}</small>
                         </td>
                         <td><span class="badge badge-CONFIRMED">${inv.paymentMethodLabel}</span></td>
                         <td class="text-right"><fmt:formatNumber value="${inv.discount}" type="number" groupingUsed="true"/> đ</td>

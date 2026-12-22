@@ -4,7 +4,7 @@
 <footer class="footer">
     <div class="footer-inner">
         <div>
-            <strong style="color:#f8fafc;">AUTOGARAGE PRO</strong> — Hệ thống Quản lý Gara Ô tô &amp; Đặt lịch Sửa chữa
+            <strong style="color:#f6f9f7;">AUTOGARAGE PRO</strong> — Hệ thống Quản lý Gara Ô tô &amp; Đặt lịch Sửa chữa
         </div>
         <div>
             &copy; 2026 Đồ án Phát triển ứng dụng với Java (MVC JSP/Servlet + JSTL + JDBC MySQL)
@@ -67,8 +67,8 @@
     </button>
 </div>
 
-<script src="${pageContext.request.contextPath}/assets/js/app.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/chatbot.js"></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js?v=${applicationScope.assetVersion}"></script>
+<script src="${pageContext.request.contextPath}/assets/js/chatbot.js?v=${applicationScope.assetVersion}"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {

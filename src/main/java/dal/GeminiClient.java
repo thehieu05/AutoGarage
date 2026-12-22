@@ -77,14 +77,13 @@ public class GeminiClient {
      * @throws IOException khi loi mang / het han muc / key sai (servlet se chuyen sang che do offline)
      */
     public String generate(String systemInstruction, List<Turn> history) throws IOException, InterruptedException {
-        // Tat che do "suy nghi" (thinking) de tra loi nhanh; model nao khong ho tro thi gui lai ban khong co tuy chon nay
-        String fastBody = buildRequestJson(systemInstruction, history, true);
-        String plainBody = buildRequestJson(systemInstruction, history, false);
         IOException last = null;
         for (String model : models) {
-            HttpResponse<String> res = send(model, fastBody);
-            if (res.statusCode() == 400 && res.body().toLowerCase().contains("thinking")) {
-                res = send(model, plainBody);
+            // thinkingBudget = 0 (tat "suy nghi") chi dung cho dong 2.5; dong moi hon bao loi 400 neu gui kem.
+            // Gap loi 400 thi gui lai ban toi gian, chi co cau hoi.
+            HttpResponse<String> res = send(model, buildRequestJson(systemInstruction, history, true, model.contains("2.5")));
+            if (res.statusCode() == 400) {
+                res = send(model, buildRequestJson(systemInstruction, history, false, false));
             }
             if (res.statusCode() == 200) {
                 String text = extractText(res.body());
@@ -92,10 +91,11 @@ public class GeminiClient {
                     return text.trim();
                 }
                 last = new IOException("Gemini tra ve noi dung rong (model " + model + ")");
-            } else if (res.statusCode() == 404 || res.statusCode() == 400 && res.body().contains("not found")) {
-                last = new IOException("Model " + model + " khong ton tai");   // thu model tiep theo
             } else {
-                throw new IOException("Gemini HTTP " + res.statusCode() + ": " + shorten(res.body()));
+                last = new IOException("Gemini HTTP " + res.statusCode() + " (model " + model + "): " + shorten(res.body()));
+                if (res.statusCode() == 401 || res.statusCode() == 403) {
+                    break;   // key sai / bi khoa: thu model khac cung vo ich
+                }
             }
         }
         throw last != null ? last : new IOException("Khong goi duoc Gemini");
@@ -113,7 +113,8 @@ public class GeminiClient {
 
     // ------------------------------------------------------------------ JSON
 
-    private static String buildRequestJson(String systemInstruction, List<Turn> history, boolean fast) {
+    private static String buildRequestJson(String systemInstruction, List<Turn> history,
+                                           boolean withConfig, boolean noThinking) {
         StringBuilder sb = new StringBuilder(4096);
         sb.append("{\"system_instruction\":{\"parts\":[{\"text\":").append(quote(systemInstruction)).append("}]},");
         sb.append("\"contents\":[");
@@ -128,11 +129,15 @@ public class GeminiClient {
             first = false;
             sb.append("{\"role\":\"").append(t.role).append("\",\"parts\":[{\"text\":").append(quote(t.text)).append("}]}");
         }
-        sb.append("],\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":1024");
-        if (fast) {
-            sb.append(",\"thinkingConfig\":{\"thinkingBudget\":0}");
+        sb.append(']');
+        if (withConfig) {
+            sb.append(",\"generationConfig\":{\"temperature\":0.4,\"maxOutputTokens\":2048");
+            if (noThinking) {
+                sb.append(",\"thinkingConfig\":{\"thinkingBudget\":0}");
+            }
+            sb.append('}');
         }
-        sb.append("}}");
+        sb.append('}');
         return sb.toString();
     }
 

@@ -10,27 +10,25 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 @WebServlet("/admin/appointments")
 public class AdminAppointmentServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final AppointmentDAO appointmentDAO = new AppointmentDAO();
-    private final RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
-    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
+        UserDAO userDAO = new UserDAO();
         String status = request.getParameter("status");
         if (status == null || status.isEmpty()) {
             status = "ALL";
         }
         try {
             request.setAttribute("statusFilter", status);
-            request.setAttribute("appointments", appointmentDAO.findAll(status));
-            request.setAttribute("mechanics", userDAO.findByRole("MECHANIC"));
-        } catch (SQLException e) {
+            request.setAttribute("appointments", appointmentDAO.getAll(status));
+            request.setAttribute("mechanics", userDAO.getByRole("MECHANIC"));
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải lịch hẹn: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/admin/appointments.jsp").forward(request, response);
@@ -39,6 +37,8 @@ public class AdminAppointmentServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
         String action = request.getParameter("action");
         int appointmentId = Integer.parseInt(request.getParameter("appointmentId"));
 

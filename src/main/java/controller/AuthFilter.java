@@ -21,6 +21,12 @@ public class AuthFilter implements Filter {
 
         User currentUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
         if (currentUser == null) {
+            // Khach bam "Dat lich" tu chatbot khi chua dang nhap: nho lai trang de dang nhap xong quay ve dung cho
+            String target = request.getRequestURI().substring(request.getContextPath().length());
+            if ("GET".equals(request.getMethod()) && target.startsWith("/customer/")) {
+                String query = request.getQueryString();
+                request.getSession(true).setAttribute("afterLogin", target + (query == null ? "" : "?" + query));
+            }
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }

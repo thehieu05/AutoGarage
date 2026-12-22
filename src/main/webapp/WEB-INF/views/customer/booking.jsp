@@ -31,7 +31,7 @@
                                 <label>Xe cần bảo dưỡng / sửa chữa *</label>
                                 <select class="form-control" name="vehicleId" required>
                                     <c:forEach var="v" items="${vehicles}">
-                                        <option value="${v.id}">${v.displayName}</option>
+                                        <option value="${v.id}" ${preselectedVehicleId == v.id ? 'selected' : ''}>${v.displayName}</option>
                                     </c:forEach>
                                 </select>
                             </div>
@@ -84,11 +84,11 @@
                                          src="${not empty s.imageUrl ? s.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(s.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${s.imageFileName}'"
                                          alt="${s.name}">
                                     <div style="flex:1;">
-                                        <div style="font-weight:700;font-size:0.9rem;color:#0f172a;">${s.name}</div>
-                                        <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">
+                                        <div style="font-weight:700;font-size:0.9rem;color:#101c18;">${s.name}</div>
+                                        <div style="font-size:0.76rem;color:#5a6a63;margin-top:2px;">
                                             ${s.category} • ~${s.estimatedMinutes} phút
                                         </div>
-                                        <div style="font-weight:800;color:#2563eb;font-size:0.9rem;margin-top:3px;">
+                                        <div style="font-weight:800;color:#0b6b50;font-size:0.9rem;margin-top:3px;">
                                             <fmt:formatNumber value="${s.price}" type="number" groupingUsed="true"/> đ
                                         </div>
                                     </div>
@@ -101,25 +101,25 @@
                         <div class="card-title">Bước 3: Mô tả triệu chứng / Yêu cầu thêm</div>
                         <div class="form-group" style="margin-bottom:0;">
                             <textarea class="form-control" name="notes"
-                                      placeholder="Mô tả tình trạng xe (VD: phanh trước kêu rít nhẹ, đèn Check Engine sáng, điều hòa lạnh yếu...)"></textarea>
+                                      placeholder="Mô tả tình trạng xe (VD: phanh trước kêu rít nhẹ, đèn Check Engine sáng, điều hòa lạnh yếu...)"><c:out value="${prefilledNotes}"/></textarea>
                         </div>
                     </div>
                 </div>
 
                 <div class="card booking-summary">
                     <div class="card-title">Tóm tắt Lịch hẹn</div>
-                    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#64748b;">Số hạng mục đã chọn</span>
+                    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf2ef;">
+                        <span style="color:#5a6a63;">Số hạng mục đã chọn</span>
                         <strong id="selectedCount">0 dịch vụ</strong>
                     </div>
-                    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f1f5f9;">
-                        <span style="color:#64748b;">Thời gian dự kiến</span>
+                    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf2ef;">
+                        <span style="color:#5a6a63;">Thời gian dự kiến</span>
                         <strong id="estimatedMinutes">~0 phút</strong>
                     </div>
                     <div style="padding:16px 0;">
-                        <div style="font-size:0.82rem;color:#64748b;">Tổng tiền công dự kiến</div>
-                        <div id="estimatedTotal" style="font-size:1.75rem;font-weight:800;color:#2563eb;margin-top:4px;">0 đ</div>
-                        <div style="font-size:0.76rem;color:#94a3b8;margin-top:4px;">
+                        <div style="font-size:0.82rem;color:#5a6a63;">Tổng tiền công dự kiến</div>
+                        <div id="estimatedTotal" style="font-size:1.75rem;font-weight:800;color:#0b6b50;margin-top:4px;">0 đ</div>
+                        <div style="font-size:0.76rem;color:#8b9a94;margin-top:4px;">
                             * Chưa bao gồm phụ tùng thay thế phát sinh sau khi KTV kiểm tra thực tế.
                         </div>
                     </div>

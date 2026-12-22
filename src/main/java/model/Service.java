@@ -18,6 +18,18 @@ public class Service implements Serializable {
     public Service() {
     }
 
+    public Service(int id, String serviceCode, String name, String category, String description, BigDecimal price,
+            int estimatedMinutes, boolean active) {
+        this.id = id;
+        this.serviceCode = serviceCode;
+        this.name = name;
+        this.category = category;
+        this.description = description;
+        this.price = price;
+        this.estimatedMinutes = estimatedMinutes;
+        this.active = active;
+    }
+
     public int getId() {
         return id;
     }
@@ -131,5 +143,12 @@ public class Service implements Serializable {
         }
         return "https://images.pexels.com/photos/" + photoId + "/pexels-photo-" + photoId
                 + ".jpeg?auto=compress&cs=tinysrgb&w=800";
+    }
+
+    @Override
+    public String toString() {
+        return "Service [id=" + id + ", serviceCode=" + serviceCode + ", name=" + name
+                + ", category=" + category + ", description=" + description + ", price=" + price
+                + ", estimatedMinutes=" + estimatedMinutes + ", active=" + active + "]";
     }
 }

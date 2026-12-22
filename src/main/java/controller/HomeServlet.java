@@ -9,22 +9,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import model.Service;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.List;
 
 @WebServlet(urlPatterns = {"", "/home"})
 public class HomeServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final ServiceDAO serviceDAO = new ServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            List<Service> services = serviceDAO.findAllActive();
+            ServiceDAO serviceDAO = new ServiceDAO();
+            List<Service> services = serviceDAO.getAllActive();
             request.setAttribute("services", services);
-        } catch (SQLException e) {
-            request.setAttribute("dbError", "Không thể kết nối CSDL MySQL: " + e.getMessage());
+        } catch (Exception e) {
+            request.setAttribute("dbError", e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/home.jsp").forward(request, response);
     }

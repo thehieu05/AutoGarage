@@ -10,16 +10,15 @@ import model.Part;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.SQLException;
 
 @WebServlet("/admin/parts")
 public class AdminPartServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final PartDAO partDAO = new PartDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        PartDAO partDAO = new PartDAO();
         try {
             String q = PageHelper.keyword(request);
             boolean lowOnly = "1".equals(request.getParameter("low"));
@@ -32,9 +31,9 @@ public class AdminPartServlet extends HttpServlet {
                     + PageHelper.encode(q) + (lowOnly ? "&low=1" : ""));
             String editId = request.getParameter("editId");
             if (editId != null && !editId.isEmpty()) {
-                request.setAttribute("editPart", partDAO.findById(Integer.parseInt(editId)));
+                request.setAttribute("editPart", partDAO.getById(Integer.parseInt(editId)));
             }
-        } catch (SQLException e) {
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải danh sách phụ tùng: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/admin/parts.jsp").forward(request, response);
@@ -43,6 +42,7 @@ public class AdminPartServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        PartDAO partDAO = new PartDAO();
         String action = request.getParameter("action");
         try {
             if ("delete".equals(action)) {

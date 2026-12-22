@@ -34,6 +34,24 @@ public class RepairOrder implements Serializable {
     public RepairOrder() {
     }
 
+    public RepairOrder(int id, String orderCode, Integer appointmentId, int customerId, int vehicleId,
+            Integer mechanicId, String diagnosis, String status, BigDecimal totalServiceCost,
+            BigDecimal totalPartCost, BigDecimal totalAmount, Timestamp receivedAt, Timestamp completedAt) {
+        this.id = id;
+        this.orderCode = orderCode;
+        this.appointmentId = appointmentId;
+        this.customerId = customerId;
+        this.vehicleId = vehicleId;
+        this.mechanicId = mechanicId;
+        this.diagnosis = diagnosis;
+        this.status = status;
+        this.totalServiceCost = totalServiceCost;
+        this.totalPartCost = totalPartCost;
+        this.totalAmount = totalAmount;
+        this.receivedAt = receivedAt;
+        this.completedAt = completedAt;
+    }
+
     public int getId() {
         return id;
     }
@@ -207,5 +225,14 @@ public class RepairOrder implements Serializable {
             case "PAID": return "Đã thanh toán";
             default: return status;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "RepairOrder [id=" + id + ", orderCode=" + orderCode + ", appointmentId=" + appointmentId
+                + ", customerId=" + customerId + ", vehicleId=" + vehicleId + ", mechanicId=" + mechanicId
+                + ", diagnosis=" + diagnosis + ", status=" + status + ", totalServiceCost=" + totalServiceCost
+                + ", totalPartCost=" + totalPartCost + ", totalAmount=" + totalAmount
+                + ", receivedAt=" + receivedAt + ", completedAt=" + completedAt + "]";
     }
 }

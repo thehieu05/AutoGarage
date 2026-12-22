@@ -17,34 +17,34 @@
 </div>
 
 <div class="invoice-sheet">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #0f172a;padding-bottom:18px;margin-bottom:24px;flex-wrap:wrap;gap:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #101c18;padding-bottom:18px;margin-bottom:24px;flex-wrap:wrap;gap:16px;">
         <div>
-            <h2 style="color:#0f172a;font-size:1.55rem;font-weight:800;letter-spacing:-0.4px;">AUTOGARAGE PRO</h2>
-            <div style="font-size:0.86rem;color:#475569;margin-top:4px;">Trung tâm Bảo dưỡng &amp; Sửa chữa Ô tô Chuyên nghiệp</div>
-            <div style="font-size:0.86rem;color:#475569;">182 Lê Duẩn, TP. Vinh, Nghệ An • Hotline: 0901 000 001</div>
+            <h2 style="color:#101c18;font-size:1.55rem;font-weight:800;letter-spacing:-0.4px;">AUTOGARAGE PRO</h2>
+            <div style="font-size:0.86rem;color:#465750;margin-top:4px;">Trung tâm Bảo dưỡng &amp; Sửa chữa Ô tô Chuyên nghiệp</div>
+            <div style="font-size:0.86rem;color:#465750;">182 Lê Duẩn, TP. Vinh, Nghệ An • Hotline: 0901 000 001</div>
         </div>
         <div class="text-right">
-            <h3 style="color:#2563eb;font-size:1.15rem;font-weight:800;">HÓA ĐƠN DỊCH VỤ SỬA CHỮA</h3>
+            <h3 style="color:#0b6b50;font-size:1.15rem;font-weight:800;">HÓA ĐƠN DỊCH VỤ SỬA CHỮA</h3>
             <div style="font-size:0.88rem;margin-top:4px;">Số HĐ: <strong>${invoice.invoiceCode}</strong> | Phiếu: <strong>${order.orderCode}</strong></div>
-            <div style="font-size:0.86rem;color:#64748b;">Ngày xuất: <fmt:formatDate value="${invoice.paidAt}" pattern="dd/MM/yyyy HH:mm"/></div>
+            <div style="font-size:0.86rem;color:#5a6a63;">Ngày xuất: <fmt:formatDate value="${invoice.paidAt}" pattern="dd/MM/yyyy HH:mm"/></div>
             <div style="margin-top:8px;"><span class="paid-stamp">ĐÃ THANH TOÁN</span></div>
         </div>
     </div>
 
-    <div class="grid-2" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px;margin-bottom:24px;">
+    <div class="grid-2" style="background:#f6f9f7;border:1px solid #dde5e1;border-radius:10px;padding:16px 20px;margin-bottom:24px;">
         <div>
-            <div style="font-size:0.75rem;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Thông tin Khách hàng</div>
+            <div style="font-size:0.75rem;font-weight:800;color:#5a6a63;text-transform:uppercase;margin-bottom:4px;">Thông tin Khách hàng</div>
             <div style="font-weight:700;font-size:1rem;">${order.customerName}</div>
-            <div style="font-size:0.88rem;color:#475569;">Điện thoại: ${order.customerPhone}</div>
+            <div style="font-size:0.88rem;color:#465750;">Điện thoại: ${order.customerPhone}</div>
         </div>
         <div>
-            <div style="font-size:0.75rem;font-weight:800;color:#64748b;text-transform:uppercase;margin-bottom:4px;">Thông tin Phương tiện</div>
+            <div style="font-size:0.75rem;font-weight:800;color:#5a6a63;text-transform:uppercase;margin-bottom:4px;">Thông tin Phương tiện</div>
             <div style="margin-top:2px;"><span class="license-plate" style="font-size:0.9rem;padding:2px 9px;">${order.licensePlate}</span></div>
-            <div style="font-size:0.88rem;color:#475569;margin-top:4px;">${order.vehicleInfo}</div>
+            <div style="font-size:0.88rem;color:#465750;margin-top:4px;">${order.vehicleInfo}</div>
         </div>
     </div>
 
-    <h4 style="margin-bottom:10px;color:#0f172a;">I. Hạng mục Công dịch vụ</h4>
+    <h4 style="margin-bottom:10px;color:#101c18;">I. Hạng mục Công dịch vụ</h4>
     <table style="margin-bottom:22px;">
         <thead>
             <tr>
@@ -68,7 +68,7 @@
         </tbody>
     </table>
 
-    <h4 style="margin-bottom:10px;color:#0f172a;">II. Phụ tùng &amp; Vật tư thay thế</h4>
+    <h4 style="margin-bottom:10px;color:#101c18;">II. Phụ tùng &amp; Vật tư thay thế</h4>
     <table style="margin-bottom:24px;">
         <thead>
             <tr>
@@ -92,14 +92,14 @@
         </tbody>
     </table>
 
-    <div style="border-top:2px solid #e2e8f0;padding-top:16px;text-align:right;">
+    <div style="border-top:2px solid #dde5e1;padding-top:16px;text-align:right;">
         <div style="margin-bottom:4px;">Tổng tiền công dịch vụ: <strong><fmt:formatNumber value="${order.totalServiceCost}" type="number" groupingUsed="true"/> đ</strong></div>
         <div style="margin-bottom:4px;">Tổng tiền phụ tùng: <strong><fmt:formatNumber value="${order.totalPartCost}" type="number" groupingUsed="true"/> đ</strong></div>
         <div style="margin-bottom:8px;">Chiết khấu / Giảm giá: <strong style="color:#059669;">- <fmt:formatNumber value="${invoice.discount}" type="number" groupingUsed="true"/> đ</strong></div>
-        <div style="font-size:1.45rem;font-weight:800;color:#2563eb;margin-top:6px;">
+        <div style="font-size:1.45rem;font-weight:800;color:#0b6b50;margin-top:6px;">
             TỔNG THANH TOÁN: <fmt:formatNumber value="${invoice.totalAmount}" type="number" groupingUsed="true"/> đ
         </div>
-        <div style="font-size:0.84rem;color:#64748b;margin-top:6px;">
+        <div style="font-size:0.84rem;color:#5a6a63;margin-top:6px;">
             Phương thức thanh toán: <strong>${invoice.paymentMethodLabel}</strong>
         </div>
     </div>
@@ -107,22 +107,27 @@
     <div class="invoice-qr">
         <img src="${qrUrl}" alt="Mã VietQR" width="132" height="132">
         <div>
-            <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Thông tin chuyển khoản (VietQR)</div>
+            <div style="font-weight:800;color:#101c18;margin-bottom:4px;">Thông tin chuyển khoản (VietQR)</div>
             <div>Ngân hàng: <strong>${bankId}</strong> — Số tài khoản: <strong>${bankAccountNo}</strong></div>
             <div>Chủ tài khoản: <strong>${bankAccountName}</strong></div>
             <div>Nội dung chuyển khoản: <strong>${invoice.invoiceCode}</strong></div>
-            <div style="color:#64748b;font-size:0.8rem;margin-top:4px;">Quét mã bằng ứng dụng ngân hàng bất kỳ — số tiền và nội dung được điền sẵn.</div>
+            <div style="color:#5a6a63;font-size:0.8rem;margin-top:4px;">Quét mã bằng ứng dụng ngân hàng bất kỳ — số tiền và nội dung được điền sẵn.</div>
         </div>
+    </div>
+
+    <div class="invoice-qr">
+        <img src="${trackQrUrl}" alt="Mã QR tra cứu" width="100" height="100">
+        <div><strong>Tra cứu phiếu sửa chữa</strong><br>Quét mã để xem tiến độ và tình trạng xe.</div>
     </div>
 
     <div style="display:flex;justify-content:space-between;margin-top:48px;text-align:center;">
         <div style="width:42%;">
             <strong>Đại diện Khách hàng</strong><br>
-            <small style="color:#64748b;">(Ký, ghi rõ họ tên)</small>
+            <small style="color:#5a6a63;">(Ký, ghi rõ họ tên)</small>
         </div>
         <div style="width:42%;">
             <strong>Nhân viên Thu ngân</strong><br>
-            <small style="color:#64748b;">${invoice.createdByName}</small>
+            <small style="color:#5a6a63;">${invoice.createdByName}</small>
         </div>
     </div>
 </div>

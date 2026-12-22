@@ -1,5 +1,8 @@
 package dal;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -8,61 +11,70 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Properties;
 import java.util.Random;
 
 /**
- * Lop co so ket noi CSDL MySQL (MySQL Workbench / MySQL Server 8.0+) qua JDBC.
- * Cac lop DAO trong package `dal` ke thua DBContext de su dung getConnection().
+ * Lop co so ket noi CSDL MySQL qua JDBC.
+ * Cac lop DAO trong package dal ke thua DBContext va dung chung bien connection.
+ *
+ * Mo ket noi: ngay trong constructor. Dong ket noi: ConnectionFilter goi closeConnection() khi xu ly xong
+ * moi request (neu khong dong, MySQL se bao "Too many connections" sau mot luc chay).
  */
 public class DBContext {
+    protected Connection connection;
 
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/garage_management"
-            + "?useSSL=false"
-            + "&allowPublicKeyRetrieval=true"
-            + "&serverTimezone=Asia/Ho_Chi_Minh"
-            + "&useUnicode=true"
-            + "&characterEncoding=UTF-8";
-
-    /*
-     * Tai khoan MySQL. Moi thanh vien KHONG can sua file nay:
-     * tao file src/main/java/db.properties (da .gitignore) voi noi dung, vi du:
-     *     db.user=root
-     *     db.password=123456      (de trong neu dung MySQL cua XAMPP)
-     * Neu khong co file, dung mac dinh ben duoi.
-     */
-    private static final String DEFAULT_USER = "root";
-    private static final String DEFAULT_PASS = "12345678";
-    private static final String USER;
-    private static final String PASS;
-
-    static {
-        java.util.Properties p = new java.util.Properties();
-        try (java.io.InputStream in = DBContext.class.getClassLoader().getResourceAsStream("db.properties")) {
-            if (in != null) {
-                p.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
-            }
-        } catch (java.io.IOException ignored) {
-            // khong co file cau hinh rieng -> dung mac dinh
-        }
-        USER = p.getProperty("db.user", DEFAULT_USER).trim();
-        PASS = p.getProperty("db.password", DEFAULT_PASS).trim();
-    }
+    // Cac DAO tao trong cung mot request dung chung 1 ket noi
+    private static final ThreadLocal<Connection> CURRENT = new ThreadLocal<>();
 
     private static final Random RANDOM = new Random();
     private static final DateTimeFormatter CODE_DATE_FMT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
-    static {
+    public DBContext() {
+        // Tai khoan MySQL doc tu src/main/java/db.properties (moi may mot file, khong day len git).
+        // Khong co file do thi dung mac dinh root / 12345678.
+        Properties config = loadConfig();
+        String name = config.getProperty("db.user", "root").trim();
+        String pass = config.getProperty("db.password", "12345678").trim();
+        String url = "jdbc:mysql://localhost:3306/garage_management"
+                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh"
+                + "&useUnicode=true&characterEncoding=UTF-8";
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(
-                    "Khong tim thay MySQL JDBC Driver! Hay them file mysql-connector-j-*.jar vao WEB-INF/lib.", e);
+            connection = CURRENT.get();
+            if (connection == null || connection.isClosed()) {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                connection = DriverManager.getConnection(url, name, pass);
+                CURRENT.set(connection);
+            }
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Không thể kết nối CSDL MySQL: " + e.getMessage(), e);
         }
     }
 
-    public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PASS);
+    /** Dong ket noi cua request hien tai. */
+    public static void closeConnection() {
+        Connection c = CURRENT.get();
+        CURRENT.remove();
+        if (c != null) {
+            try {
+                c.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private static Properties loadConfig() {
+        Properties p = new Properties();
+        try (InputStream in = DBContext.class.getClassLoader().getResourceAsStream("db.properties")) {
+            if (in != null) {
+                p.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return p;
     }
 
     public static String hashPassword(String rawPassword) {

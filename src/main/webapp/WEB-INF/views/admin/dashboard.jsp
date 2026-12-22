@@ -95,7 +95,7 @@
             return;
         }
         Chart.defaults.font.family = "'Be Vietnam Pro', system-ui, sans-serif";
-        Chart.defaults.color = '#475569';
+        Chart.defaults.color = '#465750';
         var money = function (v) { return Number(v).toLocaleString('vi-VN') + ' đ'; };
 
         new Chart(document.getElementById('revenueChart'), {
@@ -105,8 +105,8 @@
                 datasets: [{
                     label: 'Doanh thu',
                     data: ${revenueValues},
-                    backgroundColor: 'rgba(37, 99, 235, 0.85)',
-                    hoverBackgroundColor: '#1d4ed8',
+                    backgroundColor: 'rgba(11, 107, 80, 0.85)',
+                    hoverBackgroundColor: '#084f3b',
                     borderRadius: 6,
                     maxBarThickness: 42
                 }]
@@ -122,7 +122,7 @@
                     x: { grid: { display: false } },
                     y: {
                         beginAtZero: true,
-                        grid: { color: '#e2e8f0' },
+                        grid: { color: '#dde5e1' },
                         ticks: { callback: function (v) { return v === 0 ? '0' : (v / 1e6).toLocaleString('vi-VN') + ' tr'; } }
                     }
                 }
@@ -135,7 +135,7 @@
                 labels: ${categoryLabels},
                 datasets: [{
                     data: ${categoryValues},
-                    backgroundColor: ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4', '#64748b'],
+                    backgroundColor: ['#0b6b50', '#f59e0b', '#10b981', '#ef4444', '#4c7a8c', '#a3c76d', '#5a6a63'],
                     borderColor: '#fff',
                     borderWidth: 2
                 }]
@@ -209,7 +209,7 @@
                             <c:forEach var="p" items="${lowStockParts}">
                                 <tr>
                                     <td><strong>${p.partCode}</strong></td>
-                                    <td><strong>${p.name}</strong><br><small style="color:#64748b;">${p.brand}</small></td>
+                                    <td><strong>${p.name}</strong><br><small style="color:#5a6a63;">${p.brand}</small></td>
                                     <td class="text-center">
                                         <span class="badge badge-LOW">${p.stockQuantity} / ${p.minStock} ${p.unit}</span>
                                     </td>
@@ -220,6 +220,28 @@
                 </div>
             </c:otherwise>
         </c:choose>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title"><span>Điểm đánh giá kỹ thuật viên</span><span class="stars">${ratingAverage} ★ <small>(${ratingCount} đánh giá)</small></span></div>
+        <c:forEach var="mr" items="${mechanicRatings}">
+            <div class="rating-row">
+                <span><c:out value="${mr.mechanicName}"/></span>
+                <div class="km-bar"><i style="width:${mr.percent}%;background:#f59e0b;"></i></div>
+                <strong>${mr.reviewCount > 0 ? mr.averageRating : '–'}</strong>
+            </div>
+        </c:forEach>
+    </div>
+    <div class="card">
+        <div class="card-title">Đánh giá mới nhất</div>
+        <c:if test="${empty recentReviews}"><p class="page-subtitle">Chưa có đánh giá nào từ khách hàng.</p></c:if>
+        <c:forEach var="rv" items="${recentReviews}">
+            <div class="review-box"><span class="stars">${rv.stars}</span> <strong><c:out value="${rv.customerName}"/></strong> · ${rv.orderCode}
+                <c:if test="${not empty rv.comment}"><div class="health-note"><c:out value="${rv.comment}"/></div></c:if>
+            </div>
+        </c:forEach>
     </div>
 </div>
 

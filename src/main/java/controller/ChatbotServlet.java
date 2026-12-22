@@ -47,10 +47,6 @@ public class ChatbotServlet extends HttpServlet {
     private static final int MAX_HISTORY = 10;
     private static final int MAX_PER_MINUTE = 12;
 
-    private final ServiceDAO serviceDAO = new ServiceDAO();
-    private final VehicleDAO vehicleDAO = new VehicleDAO();
-    private final AppointmentDAO appointmentDAO = new AppointmentDAO();
-    private final RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
     private GeminiClient gemini;
 
     @Override
@@ -88,13 +84,14 @@ public class ChatbotServlet extends HttpServlet {
                 List<GeminiClient.Turn> history = readHistory(request);
                 history.add(new GeminiClient.Turn("user", message));
                 String reply = gemini.generate(buildKnowledge(services, user), history);
-                writeJson(response, reply, "gemini");
+                writeJson(response, reply, "gemini", mentionedServices(reply, services));
                 return;
             } catch (Exception e) {
                 log("Gemini loi, chuyen sang che do offline: " + e.getMessage());
             }
         }
-        writeJson(response, offlineAnswer(message, services, user), "offline");
+        String reply = offlineAnswer(message, services, user);
+        writeJson(response, reply, "offline", mentionedServices(reply, services));
     }
 
     @Override
@@ -147,10 +144,13 @@ public class ChatbotServlet extends HttpServlet {
     }
 
     private void appendCustomerData(StringBuilder k, User user) {
+        VehicleDAO vehicleDAO = new VehicleDAO();
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
         SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy");
         k.append("\nKHÁCH ĐANG CHAT (đã đăng nhập): ").append(user.getFullName()).append('\n');
         try {
-            List<Vehicle> vehicles = vehicleDAO.findByCustomerId(user.getId());
+            List<Vehicle> vehicles = vehicleDAO.getByCustomerId(user.getId());
             k.append("Xe của khách:\n");
             if (vehicles.isEmpty()) {
                 k.append("- (chưa thêm xe nào; hướng dẫn vào mục \"Xe của tôi\" để thêm xe trước khi đặt lịch)\n");
@@ -159,7 +159,7 @@ public class ChatbotServlet extends HttpServlet {
                 k.append("- ").append(v.getLicensePlate()).append(": ").append(v.getBrand()).append(' ').append(v.getModel())
                  .append(" (").append(v.getManufactureYear()).append("), đã đi ").append(v.getMileage()).append(" km\n");
             }
-            List<Appointment> apps = appointmentDAO.findByCustomerId(user.getId());
+            List<Appointment> apps = appointmentDAO.getByCustomerId(user.getId());
             k.append("Lịch hẹn của khách:\n");
             if (apps.isEmpty()) {
                 k.append("- (chưa có lịch hẹn)\n");
@@ -169,7 +169,7 @@ public class ChatbotServlet extends HttpServlet {
                  .append(a.getAppointmentDate() == null ? "?" : df.format(a.getAppointmentDate()))
                  .append(" lúc ").append(a.getTimeSlot()).append(", trạng thái ").append(a.getStatus()).append('\n');
             }
-            List<RepairOrder> orders = repairOrderDAO.findByCustomerId(user.getId());
+            List<RepairOrder> orders = repairOrderDAO.getByCustomerId(user.getId());
             k.append("Phiếu sửa chữa của khách:\n");
             if (orders.isEmpty()) {
                 k.append("- (chưa có)\n");
@@ -246,13 +246,15 @@ public class ChatbotServlet extends HttpServlet {
     }
 
     private String customerStatus(User user) {
+        AppointmentDAO appointmentDAO = new AppointmentDAO();
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
         if (user == null || !"CUSTOMER".equals(user.getRole())) {
             return "Anh/chị vui lòng **đăng nhập tài khoản khách hàng** để em tra cứu lịch hẹn và tiến độ sửa xe nhé.";
         }
         try {
             StringBuilder sb = new StringBuilder();
             SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy");
-            List<Appointment> apps = appointmentDAO.findByCustomerId(user.getId());
+            List<Appointment> apps = appointmentDAO.getByCustomerId(user.getId());
             sb.append("📅 **Lịch hẹn của anh/chị:**\n");
             if (apps.isEmpty()) {
                 sb.append("- Chưa có lịch hẹn nào.\n");
@@ -263,7 +265,7 @@ public class ChatbotServlet extends HttpServlet {
                   .append(a.getAppointmentDate() == null ? "" : df.format(a.getAppointmentDate())).append(' ')
                   .append(a.getTimeSlot()).append(": ").append(statusVi(a.getStatus())).append('\n');
             }
-            List<RepairOrder> orders = repairOrderDAO.findByCustomerId(user.getId());
+            List<RepairOrder> orders = repairOrderDAO.getByCustomerId(user.getId());
             if (!orders.isEmpty()) {
                 sb.append("🔧 **Phiếu sửa chữa:**\n");
                 for (int i = 0; i < Math.min(orders.size(), 5); i++) {
@@ -345,8 +347,9 @@ public class ChatbotServlet extends HttpServlet {
     // ------------------------------------------------------------------ TIEN ICH
 
     private List<Service> loadServices() {
+        ServiceDAO serviceDAO = new ServiceDAO();
         try {
-            return serviceDAO.findAllActive();
+            return serviceDAO.getAllActive();
         } catch (Exception e) {
             return new ArrayList<>();
         }
@@ -416,6 +419,37 @@ public class ChatbotServlet extends HttpServlet {
     }
 
     private static void writeJson(HttpServletResponse response, String reply, String source) throws IOException {
-        response.getWriter().write("{\"reply\":" + GeminiClient.quote(reply) + ",\"source\":\"" + source + "\"}");
+        writeJson(response, reply, source, new ArrayList<>());
+    }
+
+    /**
+     * Tra ve kem "actions": cac dich vu duoc nhac toi trong cau tra loi -> widget hien nut "Dat lich goi nay ngay".
+     */
+    private static void writeJson(HttpServletResponse response, String reply, String source, List<Service> actions)
+            throws IOException {
+        StringBuilder sb = new StringBuilder("{\"reply\":").append(GeminiClient.quote(reply))
+                .append(",\"source\":\"").append(source).append("\",\"actions\":[");
+        for (int i = 0; i < actions.size(); i++) {
+            Service s = actions.get(i);
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append("{\"id\":").append(s.getId()).append(",\"name\":").append(GeminiClient.quote(s.getName()))
+              .append(",\"price\":").append(GeminiClient.quote(money(s.getPrice()))).append('}');
+        }
+        response.getWriter().write(sb.append("]}").toString());
+    }
+
+    /** Dich vu co ten xuat hien trong cau tra loi (toi da 3; neu nhieu hon thi la bang gia -> khong gan nut). */
+    private static List<Service> mentionedServices(String reply, List<Service> services) {
+        List<Service> found = new ArrayList<>();
+        String text = normalize(reply);
+        for (Service s : services) {
+            String name = normalize(s.getName()).trim();
+            if (!name.isEmpty() && text.contains(name)) {
+                found.add(s);
+            }
+        }
+        return found.size() > 3 ? new ArrayList<>() : found;
     }
 }

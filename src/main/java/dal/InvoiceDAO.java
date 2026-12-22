@@ -44,67 +44,87 @@ public class InvoiceDAO extends DBContext {
         return inv;
     }
 
-    public List<Invoice> findAll() throws SQLException {
+    public List<Invoice> getAll() {
         String sql = BASE_SELECT + " ORDER BY inv.paid_at DESC";
         List<Invoice> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public Invoice findById(int id) throws SQLException {
+    public Invoice getById(int id) {
         String sql = BASE_SELECT + " WHERE inv.id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
-    public Invoice findByRepairOrderId(int repairOrderId) throws SQLException {
+    public Invoice getByRepairOrderId(int repairOrderId) {
         String sql = BASE_SELECT + " WHERE inv.repair_order_id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, repairOrderId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
-    public BigDecimal getMonthlyRevenue() throws SQLException {
+    public BigDecimal getMonthlyRevenue() {
         String sql = "SELECT COALESCE(SUM(total_amount), 0) FROM invoices "
                    + "WHERE payment_status = 'PAID' AND YEAR(paid_at) = YEAR(CURDATE()) AND MONTH(paid_at) = MONTH(CURDATE())";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getBigDecimal(1) : BigDecimal.ZERO;
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getBigDecimal(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return BigDecimal.ZERO;
     }
 
-    public BigDecimal getTotalRevenue() throws SQLException {
+    public BigDecimal getTotalRevenue() {
         String sql = "SELECT COALESCE(SUM(total_amount), 0) FROM invoices WHERE payment_status = 'PAID'";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getBigDecimal(1) : BigDecimal.ZERO;
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getBigDecimal(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return BigDecimal.ZERO;
     }
 
     public int payAndCreateInvoice(int repairOrderId, String paymentMethod, BigDecimal discount, int adminUserId)
             throws SQLException {
-        Invoice existing = findByRepairOrderId(repairOrderId);
+        Invoice existing = getByRepairOrderId(repairOrderId);
         if (existing != null) {
             return existing.getId();
         }
-        RepairOrder ro = new RepairOrderDAO().findByIdWithDetails(repairOrderId);
+        RepairOrder ro = new RepairOrderDAO().getByIdWithDetails(repairOrderId);
         if (ro == null) {
             throw new IllegalArgumentException("Không tìm thấy phiếu sửa chữa.");
         }
@@ -122,48 +142,38 @@ public class InvoiceDAO extends DBContext {
         String updateApp = "UPDATE appointments a JOIN repair_orders ro ON ro.appointment_id = a.id "
                          + "SET a.status = 'COMPLETED' WHERE ro.id = ?";
 
-        Connection conn = null;
         try {
-            conn = getConnection();
-            conn.setAutoCommit(false);
+            connection.setAutoCommit(false);
 
             int invoiceId = 0;
-            try (PreparedStatement ps = conn.prepareStatement(insertInv, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, generateCode("HD"));
-                ps.setInt(2, repairOrderId);
-                ps.setString(3, paymentMethod != null ? paymentMethod : "CASH");
-                ps.setBigDecimal(4, discount);
-                ps.setBigDecimal(5, finalAmount);
-                ps.setInt(6, adminUserId);
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        invoiceId = keys.getInt(1);
-                    }
-                }
+            PreparedStatement ps = connection.prepareStatement(insertInv, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, generateCode("HD"));
+            ps.setInt(2, repairOrderId);
+            ps.setString(3, paymentMethod != null ? paymentMethod : "CASH");
+            ps.setBigDecimal(4, discount);
+            ps.setBigDecimal(5, finalAmount);
+            ps.setInt(6, adminUserId);
+            ps.executeUpdate();
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) {
+                invoiceId = keys.getInt(1);
             }
 
-            try (PreparedStatement ps = conn.prepareStatement(updateOrder)) {
-                ps.setInt(1, repairOrderId);
-                ps.executeUpdate();
-            }
+            PreparedStatement ps2 = connection.prepareStatement(updateOrder);
+            ps2.setInt(1, repairOrderId);
+            ps2.executeUpdate();
 
-            try (PreparedStatement ps = conn.prepareStatement(updateApp)) {
-                ps.setInt(1, repairOrderId);
-                ps.executeUpdate();
-            }
+            PreparedStatement ps3 = connection.prepareStatement(updateApp);
+            ps3.setInt(1, repairOrderId);
+            ps3.executeUpdate();
 
-            conn.commit();
+            connection.commit();
             return invoiceId;
         } catch (SQLException e) {
-            if (conn != null) {
-                try { conn.rollback(); } catch (SQLException ignored) {}
-            }
+            connection.rollback();
             throw e;
         } finally {
-            if (conn != null) {
-                try { conn.setAutoCommit(true); conn.close(); } catch (SQLException ignored) {}
-            }
+            connection.setAutoCommit(true);
         }
     }
 
@@ -196,37 +206,42 @@ public class InvoiceDAO extends DBContext {
         return i;
     }
 
-    public int countSearch(String keyword) throws SQLException {
+    public int countSearch(String keyword) {
         String sql = "SELECT COUNT(*) FROM invoices inv "
                    + "JOIN repair_orders ro ON inv.repair_order_id = ro.id "
                    + "JOIN users c ON ro.customer_id = c.id "
                    + "JOIN vehicles v ON ro.vehicle_id = v.id " + INVOICE_SEARCH_WHERE;
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             bindInvoiceSearch(ps, keyword);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
     /** limit <= 0 nghia la lay tat ca (dung khi xuat Excel). */
-    public List<Invoice> search(String keyword, int offset, int limit) throws SQLException {
+    public List<Invoice> search(String keyword, int offset, int limit) {
         String sql = BASE_SELECT + INVOICE_SEARCH_WHERE + " ORDER BY inv.paid_at DESC"
                    + (limit > 0 ? " LIMIT ? OFFSET ?" : "");
         List<Invoice> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             int i = bindInvoiceSearch(ps, keyword);
             if (limit > 0) {
                 ps.setInt(i++, limit);
                 ps.setInt(i, offset);
             }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
@@ -239,7 +254,7 @@ public class InvoiceDAO extends DBContext {
      * Doanh thu (hoa don da thanh toan) cua N thang gan nhat, ke ca thang khong co doanh thu (= 0).
      * Key: "MM/yyyy" theo thu tu tu cu den moi.
      */
-    public Map<String, BigDecimal> getRevenueLastMonths(int months) throws SQLException {
+    public Map<String, BigDecimal> getRevenueLastMonths(int months) {
         Map<String, BigDecimal> result = new LinkedHashMap<>();
         YearMonth now = YearMonth.now();
         for (int k = months - 1; k >= 0; k--) {
@@ -249,17 +264,18 @@ public class InvoiceDAO extends DBContext {
         String sql = "SELECT YEAR(paid_at) AS y, MONTH(paid_at) AS m, COALESCE(SUM(total_amount), 0) AS revenue "
                    + "FROM invoices WHERE payment_status = 'PAID' AND paid_at >= ? "
                    + "GROUP BY YEAR(paid_at), MONTH(paid_at)";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setDate(1, java.sql.Date.valueOf(now.minusMonths(months - 1L).atDay(1)));
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    String key = String.format("%02d/%d", rs.getInt("m"), rs.getInt("y"));
-                    if (result.containsKey(key)) {
-                        result.put(key, rs.getBigDecimal("revenue"));
-                    }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                String key = String.format("%02d/%d", rs.getInt("m"), rs.getInt("y"));
+                if (result.containsKey(key)) {
+                    result.put(key, rs.getBigDecimal("revenue"));
                 }
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return result;
     }

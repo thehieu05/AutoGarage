@@ -26,6 +26,19 @@ public class Invoice implements Serializable {
     public Invoice() {
     }
 
+    public Invoice(int id, String invoiceCode, int repairOrderId, String paymentMethod, String paymentStatus,
+            BigDecimal discount, BigDecimal totalAmount, Timestamp paidAt, Integer createdBy) {
+        this.id = id;
+        this.invoiceCode = invoiceCode;
+        this.repairOrderId = repairOrderId;
+        this.paymentMethod = paymentMethod;
+        this.paymentStatus = paymentStatus;
+        this.discount = discount;
+        this.totalAmount = totalAmount;
+        this.paidAt = paidAt;
+        this.createdBy = createdBy;
+    }
+
     public int getId() {
         return id;
     }
@@ -157,5 +170,13 @@ public class Invoice implements Serializable {
             case "CARD": return "Quẹt thẻ";
             default: return paymentMethod;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "Invoice [id=" + id + ", invoiceCode=" + invoiceCode + ", repairOrderId=" + repairOrderId
+                + ", paymentMethod=" + paymentMethod + ", paymentStatus=" + paymentStatus
+                + ", discount=" + discount + ", totalAmount=" + totalAmount + ", paidAt=" + paidAt
+                + ", createdBy=" + createdBy + "]";
     }
 }

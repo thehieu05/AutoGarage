@@ -12,12 +12,12 @@
             <h2 style="font-size:1.85rem;font-weight:800;line-height:1.25;margin-bottom:14px;">
                 Chào mừng trở lại xưởng dịch vụ số hóa
             </h2>
-            <p style="color:#cbd5e1;font-size:0.93rem;">
+            <p style="color:#c3cfca;font-size:0.93rem;">
                 Quản lý toàn diện lịch hẹn, tiếp nhận xe, điều phối kỹ thuật viên, kho phụ tùng và hóa đơn thanh toán trên một nền tảng duy nhất.
             </p>
         </div>
 
-        <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.85rem;color:#cbd5e1;">
+        <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.85rem;color:#c3cfca;">
             <div style="margin-bottom:8px;">&#10004; Đặt lịch bảo dưỡng &amp; kiểm tra khung giờ trống tự động</div>
             <div style="margin-bottom:8px;">&#10004; Cập nhật trạng thái sửa chữa &amp; trừ kho phụ tùng theo thời gian thực</div>
             <div>&#10004; Xuất &amp; in hóa đơn thanh toán chuẩn A4 chuyên nghiệp</div>
@@ -42,13 +42,13 @@
             </button>
         </form>
 
-        <p style="margin-top:18px;text-align:center;font-size:0.89rem;color:#64748b;">
+        <p style="margin-top:18px;text-align:center;font-size:0.89rem;color:#5a6a63;">
             Bạn là khách hàng mới?
             <a href="${pageContext.request.contextPath}/register" style="font-weight:700;">Đăng ký tài khoản miễn phí</a>
         </p>
 
-        <div style="margin-top:24px;padding:16px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;">
-            <div style="font-size:0.78rem;font-weight:800;color:#475569;text-transform:uppercase;">
+        <div style="margin-top:24px;padding:16px;background:#f6f9f7;border:1px dashed #c3cfca;border-radius:12px;">
+            <div style="font-size:0.78rem;font-weight:800;color:#465750;text-transform:uppercase;">
                 Điền nhanh tài khoản Demo (1-Click):
             </div>
             <div class="demo-pills">
