@@ -27,3 +27,6 @@ src/main/webapp/WEB-INF/gemini.properties
 
 # Mat khau MySQL rieng tung may (khong day len GitHub)
 src/main/java/db.properties
+
+# tai khoan nhan tien
+src/main/java/thanhtoan.properties

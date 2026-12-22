@@ -1,15 +1,4 @@
--- =============================================================================
--- HE THONG QUAN LY GARA OTO & DAT LICH SUA CHUA (AUTOGARAGE)
--- Script CSDL chuan cho MySQL 8.0+ / MySQL Workbench
--- =============================================================================
--- Huong dan su dung trong MySQL Workbench:
---   1. Mo MySQL Workbench va ket noi vao Local Instance MySQL80 (user: root)
---   2. Chon File -> Open SQL Script... -> chon file garage_db.sql nay
---   3. Bam bieu tuong Tia set (Execute the selected portion / entire script)
---   4. Bam Refresh o tab Schemas ben trai de thay schema `garage_management`
---   5. De xuat so do ERD (EER Diagram) cho bao cao:
---      Chon Database -> Reverse Engineer... -> chon schema `garage_management`
--- =============================================================================
+-- CSDL quản lý gara ô tô
 
 DROP DATABASE IF EXISTS garage_management;
 CREATE DATABASE garage_management
@@ -18,9 +7,7 @@ CREATE DATABASE garage_management
 
 USE garage_management;
 
--- =============================================================================
--- 1. BANG NGUOI DUNG (ADMIN / MECHANIC / CUSTOMER)
--- =============================================================================
+-- nguoi dung (admin / mechanic / customer)
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
@@ -36,9 +23,7 @@ CREATE TABLE users (
     INDEX idx_users_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 2. BANG XE CUA KHACH HANG
--- =============================================================================
+-- xe cua khach hang
 CREATE TABLE vehicles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
@@ -55,9 +40,7 @@ CREATE TABLE vehicles (
     INDEX idx_vehicles_customer (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 3. BANG DANH MUC DICH VU SUA CHUA & BAO DUONG
--- =============================================================================
+-- danh muc dich vu sua chua & bao duong
 CREATE TABLE services (
     id INT AUTO_INCREMENT PRIMARY KEY,
     service_code VARCHAR(20) NOT NULL UNIQUE,
@@ -70,9 +53,7 @@ CREATE TABLE services (
     INDEX idx_services_category (category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 4. BANG KHO PHU TUNG / VAT TU THAY THE
--- =============================================================================
+-- kho phu tung / vat tu thay the
 CREATE TABLE parts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     part_code VARCHAR(20) NOT NULL UNIQUE,
@@ -86,9 +67,7 @@ CREATE TABLE parts (
     INDEX idx_parts_stock (stock_quantity, min_stock)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 5. BANG LICH HEN SUA CHUA
--- =============================================================================
+-- lich hen sua chua
 CREATE TABLE appointments (
     id INT AUTO_INCREMENT PRIMARY KEY,
     appointment_code VARCHAR(20) NOT NULL UNIQUE,
@@ -109,9 +88,7 @@ CREATE TABLE appointments (
     INDEX idx_appointments_customer (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 6. BANG CHI TIET DICH VU TRONG LICH HEN (N-N)
--- =============================================================================
+-- chi tiet dich vu trong lich hen (n-n)
 CREATE TABLE appointment_services (
     appointment_id INT NOT NULL,
     service_id INT NOT NULL,
@@ -124,9 +101,7 @@ CREATE TABLE appointment_services (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 7. BANG PHIEU SUA CHUA (REPAIR ORDERS)
--- =============================================================================
+-- phieu sua chua (repair orders)
 CREATE TABLE repair_orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_code VARCHAR(20) NOT NULL UNIQUE,
@@ -158,9 +133,7 @@ CREATE TABLE repair_orders (
     INDEX idx_ro_customer (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 8. BANG CHI TIET DICH VU THUC HIEN TRONG PHIEU SUA CHUA
--- =============================================================================
+-- chi tiet dich vu thuc hien trong phieu sua chua
 CREATE TABLE repair_order_services (
     id INT AUTO_INCREMENT PRIMARY KEY,
     repair_order_id INT NOT NULL,
@@ -177,9 +150,7 @@ CREATE TABLE repair_order_services (
     INDEX idx_ros_order (repair_order_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 9. BANG CHI TIET PHU TUNG THAY THE TRONG PHIEU SUA CHUA
--- =============================================================================
+-- chi tiet phu tung thay the trong phieu sua chua
 CREATE TABLE repair_order_parts (
     id INT AUTO_INCREMENT PRIMARY KEY,
     repair_order_id INT NOT NULL,
@@ -196,9 +167,7 @@ CREATE TABLE repair_order_parts (
     INDEX idx_rop_order (repair_order_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- 10. BANG HOA DON THANH TOAN
--- =============================================================================
+-- hoa don thanh toan
 CREATE TABLE invoices (
     id INT AUTO_INCREMENT PRIMARY KEY,
     invoice_code VARCHAR(20) NOT NULL UNIQUE,
@@ -218,9 +187,7 @@ CREATE TABLE invoices (
     INDEX idx_inv_paid_at (paid_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =============================================================================
--- VIEWS HO TRO THONG KE & KIEM TRA TRONG MYSQL WORKBENCH
--- =============================================================================
+-- view thống kê
 CREATE OR REPLACE VIEW vw_low_stock_parts AS
 SELECT id, part_code, name, brand, unit, unit_price, stock_quantity, min_stock
 FROM parts
@@ -247,13 +214,7 @@ JOIN users c ON ro.customer_id = c.id
 JOIN vehicles v ON ro.vehicle_id = v.id
 LEFT JOIN users m ON ro.mechanic_id = m.id;
 
--- =============================================================================
--- DU LIEU MAU (SEED DATA)
--- Tai khoan mac dinh:
---   Admin     : admin  / admin123
---   Ky thuat  : tho1   / 123456  (va tho2, tho3)
---   Khach hang: khach1 / 123456  (va khach2, khach3)
--- =============================================================================
+-- dữ liệu mẫu
 
 INSERT INTO users (username, password_hash, full_name, phone, email, address, role, is_active) VALUES
 ('admin',  '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Nguyễn Văn Quản Trị', '0901000001', 'admin@autogarage.vn', '182 Lê Duẩn, TP. Vinh, Nghệ An', 'ADMIN', 1),
@@ -330,7 +291,7 @@ INSERT INTO repair_order_parts (repair_order_id, part_id, quantity, unit_price, 
 INSERT INTO invoices (invoice_code, repair_order_id, payment_method, payment_status, discount, total_amount, paid_at, created_by) VALUES
 ('HD-20261205-001', 1, 'BANK_TRANSFER', 'PAID', 65000, 3000000, DATE_SUB(NOW(), INTERVAL 2 HOUR), 1);
 
--- ===== Bang bo sung v2: duyet phat sinh, suc khoe xe, danh gia sao =====
+-- duyet phat sinh, suc khoe xe, danh gia
 CREATE TABLE IF NOT EXISTS repair_order_approvals ( id INT AUTO_INCREMENT PRIMARY KEY, repair_order_id INT NOT NULL, title VARCHAR(200) NOT NULL, reason TEXT NULL, estimated_cost DECIMAL(12, 0) NOT NULL DEFAULT 0, status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING', created_by INT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, responded_at TIMESTAMP NULL, customer_note VARCHAR(255) NULL, CONSTRAINT fk_approval_order FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE, CONSTRAINT fk_approval_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS inspection_items ( id INT AUTO_INCREMENT PRIMARY KEY, repair_order_id INT NOT NULL, item_name VARCHAR(100) NOT NULL, status ENUM('GOOD', 'WARNING', 'CRITICAL') NOT NULL DEFAULT 'GOOD', note VARCHAR(255) NULL, image_url VARCHAR(255) NULL, UNIQUE KEY uq_inspection_item (repair_order_id, item_name), CONSTRAINT fk_inspection_order FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

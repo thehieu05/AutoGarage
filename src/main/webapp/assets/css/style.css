@@ -1,7 +1,3 @@
-/* ==========================================================================
-   AutoGarage PRO - Modern Precision Automotive UI Design System
-   Font: Be Vietnam Pro + Plus Jakarta Sans (fallback system-ui)
-   ========================================================================== */
 :root {
     --primary: #0b6b50;
     --primary-hover: #084f3b;
@@ -79,9 +75,7 @@ a:hover {
     color: var(--primary-hover);
 }
 
-/* =========================
-   ANIMATIONS
-   ========================= */
+/* Animations */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -102,9 +96,7 @@ a:hover {
     animation: fadeInUp 0.35s ease-out both;
 }
 
-/* =========================
-   GLASS DARK NAVBAR
-   ========================= */
+/* Glass dark navbar */
 .navbar {
     background: rgba(8, 17, 14, 0.92);
     backdrop-filter: blur(16px);
@@ -250,9 +242,7 @@ a:hover {
     cursor: pointer;
 }
 
-/* =========================
-   CONTAINER & PAGE HEADER
-   ========================= */
+/* Container & page header */
 .container {
     width: 100%;
     max-width: 1280px;
@@ -284,9 +274,7 @@ a:hover {
     margin-top: 4px;
 }
 
-/* =========================
-   HERO SECTION (HOME)
-   ========================= */
+/* Hero section (home) */
 .hero {
     position: relative;
     overflow: hidden;
@@ -423,9 +411,7 @@ a:hover {
     flex-shrink: 0;
 }
 
-/* =========================
-   CARDS & KPI STATS
-   ========================= */
+/* Cards & kpi stats */
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -534,9 +520,7 @@ a:hover {
     gap: 22px;
 }
 
-/* =========================
-   PROCESS & SERVICE CARDS
-   ========================= */
+/* Process & service cards */
 .process-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -623,9 +607,7 @@ a:hover {
     color: var(--dark-900);
 }
 
-/* =========================
-   LICENSE PLATE & VEHICLE CARDS
-   ========================= */
+/* License plate & vehicle cards */
 .vehicle-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -684,9 +666,7 @@ a:hover {
     border-radius: 6px;
 }
 
-/* =========================
-   BUTTONS
-   ========================= */
+/* Buttons */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -762,9 +742,7 @@ a:hover {
     border-radius: 7px;
 }
 
-/* =========================
-   TABLES & SEARCH BAR
-   ========================= */
+/* Tables & search bar */
 .table-toolbar {
     display: flex;
     justify-content: space-between;
@@ -836,9 +814,7 @@ tbody tr:last-child td {
 .text-right { text-align: right; }
 .text-center { text-align: center; }
 
-/* =========================
-   BADGES & PROGRESS STEPPER
-   ========================= */
+/* Badges & progress stepper */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -864,7 +840,7 @@ tbody tr:last-child td {
 .badge-COMPLETED, .badge-PAID, .badge-ACTIVE { background: #d1fae5; color: #047857; }
 .badge-CANCELLED, .badge-LOW, .badge-INACTIVE { background: #fee2e2; color: #b91c1c; }
 
-/* Repair Stepper */
+/* Repair stepper */
 .stepper {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -897,9 +873,7 @@ tbody tr:last-child td {
     box-shadow: 0 0 0 3px rgba(18, 128, 95, 0.14);
 }
 
-/* =========================
-   FORMS & BOOKING UI
-   ========================= */
+/* Forms & booking ui */
 .form-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -941,7 +915,7 @@ textarea.form-control {
     resize: vertical;
 }
 
-/* Time Slot Selector */
+/* Time slot selector */
 .slot-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -981,7 +955,7 @@ textarea.form-control {
     box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
-/* Booking Service Cards */
+/* Booking service cards */
 .booking-layout {
     display: grid;
     grid-template-columns: 1.55fr 0.85fr;
@@ -1031,9 +1005,7 @@ textarea.form-control {
     cursor: pointer;
 }
 
-/* =========================
-   SPLIT AUTH SCREEN
-   ========================= */
+/* Split auth screen */
 .auth-split {
     display: grid;
     grid-template-columns: 1fr 1.05fr;
@@ -1085,9 +1057,7 @@ textarea.form-control {
     color: var(--primary);
 }
 
-/* =========================
-   ALERTS & FILTER TABS
-   ========================= */
+/* Alerts & filter tabs */
 .alert {
     padding: 13px 16px;
     border-radius: 10px;
@@ -1163,9 +1133,7 @@ textarea.form-control {
     background: var(--danger);
 }
 
-/* =========================
-   FOOTER
-   ========================= */
+/* Footer */
 .footer {
     background: var(--dark-950);
     color: #8b9a94;
@@ -1185,9 +1153,7 @@ textarea.form-control {
     gap: 12px;
 }
 
-/* =========================
-   INVOICE PRINT SHEET
-   ========================= */
+/* Invoice print sheet */
 .invoice-sheet {
     max-width: 850px;
     margin: 0 auto;
@@ -1211,9 +1177,7 @@ textarea.form-control {
     transform: rotate(-4deg);
 }
 
-/* =========================
-   IMAGES, GALLERY & SERVICE DETAIL
-   ========================= */
+/* Images, gallery & service detail */
 .hero-photo {
     background-image: linear-gradient(115deg, rgba(6, 22, 17, 0.92) 0%, rgba(16, 28, 24, 0.80) 55%, rgba(6, 40, 30, 0.35) 100%),
                       url('../images/hero-garage.jpg') !important;
@@ -1293,7 +1257,7 @@ textarea.form-control {
     flex: 1;
 }
 
-/* Workshop Gallery */
+/* Workshop gallery */
 .gallery-section {
     margin-top: 42px;
 }
@@ -1343,7 +1307,7 @@ textarea.form-control {
     color: #c3cfca;
 }
 
-/* Service Detail Page */
+/* Service detail page */
 .service-detail-hero {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
@@ -1464,9 +1428,7 @@ textarea.form-control {
     border: 1px solid var(--border);
 }
 
-/* =========================
-   RESPONSIVE
-   ========================= */
+/* Responsive */
 @media (max-width: 960px) {
     .hero, .booking-layout, .auth-split, .service-detail-hero {
         grid-template-columns: 1fr;
@@ -1512,9 +1474,7 @@ textarea.form-control {
 }
 
 
-/* =============================================================================
-   BO SUNG: TIM KIEM SERVER, PHAN TRANG, BIEU DO DASHBOARD, MA QR VIETQR
-   ============================================================================= */
+/* Bo sung: tim kiem server, phan trang, bieu do dashboard, ma qr vietqr */
 .search-form {
     display: flex;
     align-items: center;
@@ -1671,9 +1631,7 @@ textarea.form-control {
     flex: 1;
 }
 
-/* =============================================================================
-   GIAO DIEN CHUYEN NGHIEP: ICON, THE DICH VU, TIEN TE
-   ============================================================================= */
+/* Giao dien chuyen nghiep: icon, the dich vu, tien te */
 .ico {
     flex-shrink: 0;
     vertical-align: -3px;
@@ -1694,7 +1652,7 @@ textarea.form-control {
     box-shadow: 0 2px 4px rgba(16, 28, 24, 0.04), 0 18px 40px -12px rgba(16, 28, 24, 0.22);
 }
 .service-card-link .service-thumb-code {
-    display: none; /* ma noi bo (DV01...) khong can hien cho khach */
+    display: none;
 }
 .service-thumb::after {
     content: "";
@@ -1785,9 +1743,7 @@ textarea.form-control {
     background: var(--dark-900);
 }
 
-/* =============================================================================
-   CHATBOT TRO LY AUTOGARAGE
-   ============================================================================= */
+/* Chatbot tro ly autogarage */
 .ag-chat {
     position: fixed;
     right: 22px;
@@ -2090,9 +2046,7 @@ textarea.form-control {
     .ag-chat { display: none !important; }
 }
 
-/* =============================================================================
-   CAN CHINH BANG & THANH PHAN (khong xuong dong vo duyen)
-   ============================================================================= */
+/* Can chinh bang & thanh phan (khong xuong dong vo duyen) */
 .badge,
 .service-cat,
 .spec-pill,
@@ -2236,7 +2190,7 @@ td.text-right > form + .btn {
     color: #fff;
 }
 
-/* ===== Duyet phat sinh, suc khoe xe, nhac bao duong, danh gia sao ===== */
+/* Duyet phat sinh, suc khoe xe, nhac bao duong, danh gia sao */
 .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
 .approval-item, .review-box { padding: 13px 0; border-bottom: 1px solid var(--border); }
 .approval-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }

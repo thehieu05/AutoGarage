@@ -1,7 +1,4 @@
-/*
- * Widget chatbot "Tro ly AutoGarage" - goi servlet /chatbot (Gemini AI + du lieu gara).
- * Lich su hoi thoai luu trong sessionStorage de giu khi chuyen trang.
- */
+// khung chat
 (function () {
     'use strict';
     var root = document.getElementById('agChat');
@@ -26,7 +23,7 @@
     try { history = JSON.parse(sessionStorage.getItem(storeKey)) || []; } catch (e) { history = []; }
 
     function save() {
-        try { sessionStorage.setItem(storeKey, JSON.stringify(history.slice(-30))); } catch (e) { /* ignore */ }
+        try { sessionStorage.setItem(storeKey, JSON.stringify(history.slice(-30))); } catch (e) {}
     }
 
     function escapeHtml(s) {
@@ -34,7 +31,7 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    /* Markdown toi gian: **dam**, *nghieng*, dong bat dau bang "-" hoac "*" thanh danh sach. */
+    // đổi markdown sang html
     function render(text) {
         var lines = escapeHtml(text).split(/\r?\n/);
         var html = '', inList = false;
@@ -54,7 +51,7 @@
         return html;
     }
 
-    /* Nut "Dat lich goi nay ngay": mo trang dat lich, chon san dich vu va dien san trieu chung. */
+    // nút đặt lịch
     function addActions(row, actions, note) {
         if (!actions || !actions.length) return;
         var box = document.createElement('div');
@@ -109,14 +106,14 @@
         toggle.setAttribute('aria-expanded', 'true');
         setTimeout(function () { input.focus(); }, 150);
         body.scrollTop = body.scrollHeight;
-        try { sessionStorage.setItem('agChatOpen', '1'); } catch (e) { /* ignore */ }
+        try { sessionStorage.setItem('agChatOpen', '1'); } catch (e) {}
     }
 
     function close() {
         root.classList.remove('is-open');
         panel.setAttribute('aria-hidden', 'true');
         toggle.setAttribute('aria-expanded', 'false');
-        try { sessionStorage.removeItem('agChatOpen'); } catch (e) { /* ignore */ }
+        try { sessionStorage.removeItem('agChatOpen'); } catch (e) {}
     }
 
     function send(text) {
@@ -204,8 +201,8 @@
         .then(function (d) {
             badge.textContent = d.ai ? 'Gemini AI • Trực tuyến' : 'Trực tuyến';
         })
-        .catch(function () { /* giu nhan mac dinh */ });
+        .catch(function () {});
 
     renderAll();
-    try { if (sessionStorage.getItem('agChatOpen')) open(); } catch (e) { /* ignore */ }
+    try { if (sessionStorage.getItem('agChatOpen')) open(); } catch (e) {}
 })();

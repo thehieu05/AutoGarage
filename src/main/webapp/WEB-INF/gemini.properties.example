@@ -1,11 +1,3 @@
-# =====================================================================
-#  CAU HINH CHATBOT GEMINI (Tro ly AutoGarage)
-#  1. Vao https://aistudio.google.com/apikey -> dang nhap Gmail -> "Create API key" (mien phi)
-#  2. Dan key vao dong gemini.api.key ben duoi (khong co dau cach, khong dau ngoac kep)
-#  3. Luu file, Restart Tomcat.
-#  De trong key: chatbot van chay o che do offline (tra loi tu du lieu CSDL).
-#  LUU Y: file nay da duoc .gitignore - KHONG day API key len GitHub.
-# =====================================================================
+# dán API key vào đây
 gemini.api.key=
-# Model (de trong = tu dung ban Gemini Flash moi nhat, mien phi)
 gemini.model=

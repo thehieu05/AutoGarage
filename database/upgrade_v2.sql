@@ -1,4 +1,4 @@
--- Nang cap CSDL v2 (web tu chay khi khoi dong, khong mat du lieu cu)
+-- bảng bổ sung
 USE garage_management;
 
 CREATE TABLE IF NOT EXISTS repair_order_approvals ( id INT AUTO_INCREMENT PRIMARY KEY, repair_order_id INT NOT NULL, title VARCHAR(200) NOT NULL, reason TEXT NULL, estimated_cost DECIMAL(12, 0) NOT NULL DEFAULT 0, status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING', created_by INT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, responded_at TIMESTAMP NULL, customer_note VARCHAR(255) NULL, CONSTRAINT fk_approval_order FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE, CONSTRAINT fk_approval_user FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
