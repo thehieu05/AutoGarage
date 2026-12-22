@@ -140,13 +140,43 @@
     </div>
 </div>
 
+<c:set var="approvalAction" value="/mechanic/order-detail" scope="request"/>
+<jsp:include page="/WEB-INF/views/common/approval-staff.jsp"/>
+
+<c:choose>
+    <c:when test="${order.status == 'PAID'}">
+        <jsp:include page="/WEB-INF/views/common/inspection-view.jsp"/>
+    </c:when>
+    <c:otherwise>
+        <div class="card">
+            <div class="card-title">Phiếu sức khỏe xe</div>
+            <form method="post" action="${pageContext.request.contextPath}/mechanic/order-detail">
+                <input type="hidden" name="orderId" value="${order.id}">
+                <input type="hidden" name="action" value="saveInspection">
+                <c:forEach var="it" items="${inspection}" varStatus="vs">
+                    <div class="inspect-row">
+                        <strong><c:out value="${it.itemName}"/></strong>
+                        <div class="inspect-opts">
+                            <label class="io-GOOD"><input type="radio" name="inspect_status_${vs.index}" value="GOOD" ${it.status == 'GOOD' ? 'checked' : ''}><span>Tốt</span></label>
+                            <label class="io-WARNING"><input type="radio" name="inspect_status_${vs.index}" value="WARNING" ${it.status == 'WARNING' ? 'checked' : ''}><span>Lưu ý</span></label>
+                            <label class="io-CRITICAL"><input type="radio" name="inspect_status_${vs.index}" value="CRITICAL" ${it.status == 'CRITICAL' ? 'checked' : ''}><span>Thay ngay</span></label>
+                        </div>
+                        <input class="form-control" name="inspect_note_${vs.index}" maxlength="255" placeholder="Ghi chú" aria-label="Ghi chú" value="<c:out value='${it.note}'/>">
+                    </div>
+                </c:forEach>
+                <button type="submit" class="btn btn-primary" style="margin-top:14px;">Lưu phiếu sức khỏe</button>
+            </form>
+        </div>
+    </c:otherwise>
+</c:choose>
+
 <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
     <div>
-        <span style="color:#64748b;">Tiền công dịch vụ:</span> <strong><fmt:formatNumber value="${order.totalServiceCost}" type="number" groupingUsed="true"/> đ</strong>
+        <span style="color:#5a6a63;">Tiền công dịch vụ:</span> <strong><fmt:formatNumber value="${order.totalServiceCost}" type="number" groupingUsed="true"/> đ</strong>
         &nbsp;|&nbsp;
-        <span style="color:#64748b;">Tiền phụ tùng:</span> <strong><fmt:formatNumber value="${order.totalPartCost}" type="number" groupingUsed="true"/> đ</strong>
+        <span style="color:#5a6a63;">Tiền phụ tùng:</span> <strong><fmt:formatNumber value="${order.totalPartCost}" type="number" groupingUsed="true"/> đ</strong>
     </div>
-    <div style="font-size:1.35rem;color:#2563eb;font-weight:800;">
+    <div style="font-size:1.35rem;color:#0b6b50;font-weight:800;">
         Tổng cộng: <fmt:formatNumber value="${order.totalAmount}" type="number" groupingUsed="true"/> đ
     </div>
 </div>

@@ -1,5 +1,5 @@
 /* Service worker toi gian: cho phep "Cai dat ung dung" (PWA) va hien trang thong bao khi mat mang. */
-const CACHE = 'autogarage-v1';
+const CACHE = 'autogarage-v3';
 const OFFLINE_URL = 'offline.html';
 const PRECACHE = [OFFLINE_URL, 'assets/css/style.css', 'assets/icons/icon-192.png'];
 

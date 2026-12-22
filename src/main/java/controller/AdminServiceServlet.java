@@ -10,23 +10,22 @@ import model.Service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.SQLException;
 
 @WebServlet("/admin/services")
 public class AdminServiceServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final ServiceDAO serviceDAO = new ServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        ServiceDAO serviceDAO = new ServiceDAO();
         try {
-            request.setAttribute("services", serviceDAO.findAll());
+            request.setAttribute("services", serviceDAO.getAll());
             String editId = request.getParameter("editId");
             if (editId != null && !editId.isEmpty()) {
-                request.setAttribute("editService", serviceDAO.findById(Integer.parseInt(editId)));
+                request.setAttribute("editService", serviceDAO.getById(Integer.parseInt(editId)));
             }
-        } catch (SQLException e) {
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải danh mục dịch vụ: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/views/admin/services.jsp").forward(request, response);
@@ -35,6 +34,7 @@ public class AdminServiceServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        ServiceDAO serviceDAO = new ServiceDAO();
         String action = request.getParameter("action");
         try {
             if ("delete".equals(action)) {

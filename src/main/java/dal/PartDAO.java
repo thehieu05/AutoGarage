@@ -23,105 +23,110 @@ public class PartDAO extends DBContext {
         return p;
     }
 
-    public List<Part> findAll() throws SQLException {
+    public List<Part> getAll() {
         String sql = "SELECT * FROM parts ORDER BY part_code ASC";
         List<Part> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<Part> findLowStock() throws SQLException {
+    public List<Part> getLowStock() {
         String sql = "SELECT * FROM parts WHERE stock_quantity <= min_stock ORDER BY stock_quantity ASC";
         List<Part> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public int countLowStock() throws SQLException {
+    public int countLowStock() {
         String sql = "SELECT COUNT(*) FROM parts WHERE stock_quantity <= min_stock";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
-    public Part findById(int id) throws SQLException {
+    public Part getById(int id) {
         String sql = "SELECT * FROM parts WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
     public boolean insert(Part p) throws SQLException {
         String sql = "INSERT INTO parts (part_code, name, brand, unit, unit_price, stock_quantity, min_stock, description) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, p.getPartCode().toUpperCase().trim());
-            ps.setString(2, p.getName());
-            ps.setString(3, p.getBrand());
-            ps.setString(4, p.getUnit());
-            ps.setBigDecimal(5, p.getUnitPrice());
-            ps.setInt(6, p.getStockQuantity());
-            ps.setInt(7, p.getMinStock());
-            ps.setString(8, p.getDescription());
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setString(1, p.getPartCode().toUpperCase().trim());
+        ps.setString(2, p.getName());
+        ps.setString(3, p.getBrand());
+        ps.setString(4, p.getUnit());
+        ps.setBigDecimal(5, p.getUnitPrice());
+        ps.setInt(6, p.getStockQuantity());
+        ps.setInt(7, p.getMinStock());
+        ps.setString(8, p.getDescription());
+        return ps.executeUpdate() > 0;
     }
 
     public boolean update(Part p) throws SQLException {
         String sql = "UPDATE parts SET part_code = ?, name = ?, brand = ?, unit = ?, unit_price = ?, "
                    + "stock_quantity = ?, min_stock = ?, description = ? WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, p.getPartCode().toUpperCase().trim());
-            ps.setString(2, p.getName());
-            ps.setString(3, p.getBrand());
-            ps.setString(4, p.getUnit());
-            ps.setBigDecimal(5, p.getUnitPrice());
-            ps.setInt(6, p.getStockQuantity());
-            ps.setInt(7, p.getMinStock());
-            ps.setString(8, p.getDescription());
-            ps.setInt(9, p.getId());
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setString(1, p.getPartCode().toUpperCase().trim());
+        ps.setString(2, p.getName());
+        ps.setString(3, p.getBrand());
+        ps.setString(4, p.getUnit());
+        ps.setBigDecimal(5, p.getUnitPrice());
+        ps.setInt(6, p.getStockQuantity());
+        ps.setInt(7, p.getMinStock());
+        ps.setString(8, p.getDescription());
+        ps.setInt(9, p.getId());
+        return ps.executeUpdate() > 0;
     }
 
     public boolean adjustStock(int partId, int delta) throws SQLException {
         String sql = "UPDATE parts SET stock_quantity = stock_quantity + ? WHERE id = ? AND (stock_quantity + ?) >= 0";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, delta);
-            ps.setInt(2, partId);
-            ps.setInt(3, delta);
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setInt(1, delta);
+        ps.setInt(2, partId);
+        ps.setInt(3, delta);
+        return ps.executeUpdate() > 0;
     }
 
     public boolean delete(int id) throws SQLException {
         String sql = "DELETE FROM parts WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setInt(1, id);
+        return ps.executeUpdate() > 0;
     }
 
     public String savePart(Part p) throws SQLException {
@@ -172,30 +177,35 @@ public class PartDAO extends DBContext {
         return i;
     }
 
-    public int countSearch(String keyword, boolean onlyLowStock) throws SQLException {
+    public int countSearch(String keyword, boolean onlyLowStock) {
         String sql = "SELECT COUNT(*) FROM parts" + PART_SEARCH_WHERE;
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             bindPartSearch(ps, keyword, onlyLowStock);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
-    public List<Part> search(String keyword, boolean onlyLowStock, int offset, int limit) throws SQLException {
+    public List<Part> search(String keyword, boolean onlyLowStock, int offset, int limit) {
         String sql = "SELECT * FROM parts" + PART_SEARCH_WHERE + " ORDER BY part_code ASC LIMIT ? OFFSET ?";
         List<Part> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             int i = bindPartSearch(ps, keyword, onlyLowStock);
             ps.setInt(i++, limit);
             ps.setInt(i, offset);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }

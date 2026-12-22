@@ -19,6 +19,19 @@ public class Part implements Serializable {
     public Part() {
     }
 
+    public Part(int id, String partCode, String name, String brand, String unit, BigDecimal unitPrice,
+            int stockQuantity, int minStock, String description) {
+        this.id = id;
+        this.partCode = partCode;
+        this.name = name;
+        this.brand = brand;
+        this.unit = unit;
+        this.unitPrice = unitPrice;
+        this.stockQuantity = stockQuantity;
+        this.minStock = minStock;
+        this.description = description;
+    }
+
     public int getId() {
         return id;
     }
@@ -93,5 +106,12 @@ public class Part implements Serializable {
 
     public boolean isLowStock() {
         return stockQuantity <= minStock;
+    }
+
+    @Override
+    public String toString() {
+        return "Part [id=" + id + ", partCode=" + partCode + ", name=" + name + ", brand=" + brand
+                + ", unit=" + unit + ", unitPrice=" + unitPrice + ", stockQuantity=" + stockQuantity
+                + ", minStock=" + minStock + ", description=" + description + "]";
     }
 }

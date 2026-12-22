@@ -25,6 +25,8 @@ GitHub chỉ lưu file lệnh `database/garage_db.sql`, MySQL chạy riêng trê
 - **MySQL Workbench:** File → Open SQL Script… → `database/garage_db.sql` → bấm **⚡ Execute**.
 - **XAMPP (không có Workbench):** mở XAMPP → **Start MySQL** → trong Eclipse mở `src/main/java/tools/DbSetup.java` → **Run → Run As → Java Application** (console báo `XONG!` là được).
 
+**Đã có CSDL từ bản cũ?** Không cần chạy lại file này: khi web khởi động, `SchemaUpgradeListener` tự tạo các bảng mới (giống `database/upgrade_v2.sql`), dữ liệu cũ giữ nguyên.
+
 Khi nhóm sửa bảng/thêm cột: cập nhật `database/garage_db.sql`, push lên; các bạn khác pull về và chạy lại file này.
 
 ## 3. Cấu hình mật khẩu MySQL của máy bạn (KHÔNG sửa code)

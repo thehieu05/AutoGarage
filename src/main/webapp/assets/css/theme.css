@@ -1,0 +1,181 @@
+/* ==========================================================================
+   AutoGarage - Giao dien v3 "British Racing Green"
+   Nap sau style.css. Muon quay ve giao dien cu: bo dong <link> theme.css trong header.jsp
+   Tieu de: Saira (kieu bien so / dong ho xe) - Noi dung: Be Vietnam Pro
+   ========================================================================== */
+:root {
+    --primary: #0b6b50; --primary-hover: #084f3b;
+    --accent: #ffc22e; --accent-hover: #f0ac00;
+    --ink: #08110e; --pine: #06281f; --bar: 248px;
+    --head: 'Saira', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+    --radius: 12px; --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(16, 28, 24, .05);
+    --shadow-md: 0 14px 30px -14px rgba(16, 28, 24, .28);
+}
+body { background: var(--bg); }
+h1, h2, h3, .card-title, .stat-value, .hero-metric-val, .service-price, .navbar-brand, .qr-pay-amount, .order-total strong, #estimatedTotal, .detail-price-box {
+    font-family: var(--head); letter-spacing: 0;
+}
+.page-header h1 { font-size: 2.1rem; font-weight: 700; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Thanh dieu huong ---------- */
+.navbar { background: var(--ink); backdrop-filter: none; border-bottom: 1px solid rgba(255, 255, 255, .08); box-shadow: none; min-height: 72px; }
+.navbar-brand { font-size: 1.3rem; font-weight: 700; }
+.brand-icon { background: var(--primary); box-shadow: none; }
+.brand-badge { background: var(--accent); letter-spacing: 0; }
+.nico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.nav-links a { color: #b4c2bc; font-weight: 500; }
+.nav-links a.active { background: rgba(255, 255, 255, .1); border: 0; color: #fff; }
+.nav-links a.active .nico { color: var(--accent); }
+.user-avatar { background: var(--accent); }
+.role-pill { color: #9fb3aa; font-weight: 500; }
+
+@media (min-width: 961px) {
+    /* Quan tri & ky thuat vien: menu doc ben trai */
+    .staff { padding-left: var(--bar); }
+    .staff .navbar { position: fixed; inset: 0 auto 0 0; width: var(--bar); flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 24px 16px 18px; gap: 26px; overflow-y: auto; border: 0; }
+    .staff .navbar-brand { padding: 0 8px; }
+    .staff .nav-links { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 3px; flex: 1; }
+    .staff .nav-links a { padding: 11px 13px; gap: 12px; font-size: .92rem; }
+    .staff .nav-links a.active { background: var(--primary); }
+    .staff .nav-user { flex-direction: column; align-items: stretch; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); }
+    .staff .user-chip { background: none; border: 0; padding: 0 4px; }
+    .staff .container { max-width: 1400px; }
+}
+
+/* ---------- Khoi noi dung ---------- */
+.card { box-shadow: var(--shadow-sm); }
+.card-title { font-size: 1.2rem; font-weight: 600; border-bottom: 0; padding-bottom: 0; }
+.btn { border-radius: 8px; }
+.btn-primary { background: var(--primary); box-shadow: none; }
+.btn-primary:hover { background: var(--primary-hover); box-shadow: none; }
+.btn-accent { background: var(--accent); box-shadow: none; color: var(--ink); }
+.btn-accent:hover { background: var(--accent-hover); }
+.btn-success { background: #0a7a4b; }
+.form-control { border-radius: 8px; }
+.license-plate { font-family: var(--head); font-weight: 700; background: #fff; color: #101c18; border: 2px solid #101c18; border-radius: 5px; box-shadow: none; letter-spacing: .3px; }
+
+/* ---------- The so lieu ---------- */
+.stat-card { padding: 22px; align-items: flex-start; }
+.stat-card::after { display: none; }
+.stat-card:hover { transform: none; }
+.stat-label { text-transform: none; letter-spacing: 0; font-size: .88rem; font-weight: 500; }
+.stat-value, .stat-value[style] { font-size: 2.3rem !important; font-weight: 700; line-height: 1.15; margin: 8px 0 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat-card.success { background: var(--pine); border-color: var(--pine); }
+.stat-card.success .stat-value { color: #fff; font-size: 1.9rem !important; }
+.stat-card.success .stat-label, .stat-card.success .stat-hint { color: #a9c9bd; }
+.stat-card.success .stat-icon { background: rgba(255, 194, 46, .16); color: var(--accent); }
+
+/* ---------- Bang ---------- */
+th { background: transparent; text-transform: none; letter-spacing: 0; font-size: .82rem; font-weight: 600; border-bottom: 1px solid var(--border-strong); }
+.table-wrap { border-radius: 10px; }
+tbody tr:hover td { background: #f3f8f5; }
+.badge { border-radius: 6px; }
+
+/* ---------- Tien do sua chua ---------- */
+.stepper { gap: 6px; }
+.step-item { background: none; border: 0; border-radius: 0; text-align: left; padding: 14px 4px 0; box-shadow: none; transform: none; }
+.step-item::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 3px; background: var(--border); }
+.step-item.done { background: none; color: var(--primary); }
+.step-item.done::before { background: var(--primary); }
+.step-item.current { background: none; color: var(--text); font-weight: 700; }
+.step-item.current::before { background: repeating-linear-gradient(115deg, var(--accent) 0 12px, #ffd873 12px 24px); background-size: 200% 100%; animation: roll 14s linear infinite; }
+@keyframes roll { to { background-position: -340px 0; } }
+
+/* ---------- Trang chu ---------- */
+.home .container { max-width: none; margin: 0; padding: 0 0 56px; }
+.home .container > :not(.hero) { width: min(1280px, 100% - 48px); margin-left: auto; margin-right: auto; }
+.home .container > .alert { margin-top: 16px; }
+.home .hero { display: block; border: 0; border-radius: 0; box-shadow: none; margin-bottom: 64px; padding: clamp(56px, 9vw, 120px) max(24px, calc((100% - 1280px) / 2)) 0;
+    background: linear-gradient(90deg, rgba(6, 22, 17, .96) 0%, rgba(6, 28, 22, .82) 42%, rgba(6, 28, 22, .16) 100%), url('../images/hero-garage.jpg') center / cover; }
+.home .hero::before { display: none; }
+.home .hero h1 { font-size: clamp(2.7rem, 6.4vw, 5.4rem); font-weight: 700; line-height: 1.02; letter-spacing: -.02em; margin-bottom: 22px; }
+.home .hero h1 span { background: none; -webkit-text-fill-color: currentColor; color: var(--accent); }
+.home .hero p { font-size: 1.1rem; max-width: 520px; color: #d5e0db; }
+.home .hero .btn { padding: 14px 24px; font-size: 1rem; }
+.hero-eyebrow { background: none; border: 0; padding: 0; color: #cfe3da; font-weight: 500; font-size: .92rem; }
+.home .hero-metrics { max-width: 560px; border-top-color: rgba(255, 255, 255, .22); }
+.hero-metric-val { font-size: 1.8rem; font-weight: 700; }
+.hero-metric-lbl { color: #b7c6bf; font-size: .86rem; }
+.home .hero-glass-card { display: grid; grid-template-columns: repeat(3, 1fr); margin: 64px 0 0; padding: 0; background: var(--ink); backdrop-filter: none; border: 0; border-radius: 14px 14px 0 0; box-shadow: none; overflow: hidden; }
+.home .hero-info-row, .home .hero-info-row:last-child { border: 0; padding: 24px; }
+.hero-info-icon { background: none; width: auto; height: auto; padding-top: 3px; color: var(--accent); }
+
+.process-grid { gap: 0; margin-bottom: 72px !important; }
+.process-card { background: none; border: 0; border-top: 3px solid var(--primary); border-radius: 0; box-shadow: none; padding: 20px 26px 0 0; }
+.process-card:hover { transform: none; box-shadow: none; border-color: var(--accent); }
+.process-num { background: none; width: auto; height: auto; display: block; padding: 0; font-family: var(--head); font-size: 1.5rem; font-weight: 700; color: var(--primary); box-shadow: none; }
+.process-card h3 { font-size: 1.2rem !important; }
+
+.filter-tab { border-radius: 8px; }
+.filter-tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.service-card { border-radius: var(--radius-lg); }
+.service-card-link .service-thumb { height: 200px; }
+.service-title { font-size: 1.16rem; font-weight: 600; }
+.service-price { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.service-card-link:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+.service-card-link:hover .service-cta { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.gallery-section { margin-top: 72px; }
+.gallery-section h2 { font-size: 2rem !important; }
+.gallery-card { border-radius: var(--radius-lg); }
+.reveal { opacity: 0; transform: translateY(22px); }
+.reveal.seen { opacity: 1; transform: none; transition: opacity .55s ease var(--d), transform .55s cubic-bezier(.2, .7, .2, 1) var(--d); }
+
+/* ---------- Dang nhap ---------- */
+.auth-split { border-radius: var(--radius-lg); min-height: 600px; }
+.auth-banner { padding: 44px; }
+.auth-banner h2 { font-size: 2.5rem !important; line-height: 1.08 !important; font-weight: 700 !important; }
+.auth-form-pane { padding: 48px; display: flex; flex-direction: column; justify-content: center; }
+.auth-form-pane h1 { font-size: 2rem !important; font-weight: 700 !important; }
+
+/* ---------- Xe, dat lich, thanh toan ---------- */
+.slot-label { font-family: var(--head); font-weight: 600; font-size: 1.1rem; }
+.slot-label small { font-family: 'Be Vietnam Pro', sans-serif; }
+.slot-option input:checked + .slot-label { background: var(--primary); border-color: var(--primary); color: #fff; }
+.slot-option input:checked + .slot-label small { color: #cfe8de; }
+.booking-summary { border-top: 4px solid var(--accent); }
+.qr-pay-panel { border-radius: var(--radius); }
+.qr-pay-amount { font-size: 1.9rem; }
+.footer { background: var(--ink); }
+.ag-chat-toggle, .ag-chat-toggle::before { border-radius: 16px; }
+
+@media (max-width: 960px) {
+    .home .hero-glass-card { grid-template-columns: 1fr; margin-top: 40px; }
+    .home .hero-info-row, .home .hero-info-row:last-child { padding: 14px 20px; }
+    .auth-split { min-height: 0; }
+    .auth-form-pane, .auth-banner { padding: 28px; }
+    .process-grid { gap: 26px; }
+    .page-header h1 { font-size: 1.7rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print { .staff { padding-left: 0; } }
+
+/* ---------- Tinh chinh bo cuc ---------- */
+.brand-icon { flex-shrink: 0; }
+.staff .navbar-brand { font-size: 1.12rem; gap: 9px; }
+.stat-card.success .stat-icon { display: none; }
+.step-item.current, .step-item.done { box-shadow: none !important; outline: 0; border: 0; }
+.gallery-card img { height: 260px; }
+.gallery-caption { background: linear-gradient(180deg, transparent, rgba(8, 17, 14, .88) 45%); padding-top: 56px; }
+.gallery-caption strong { font-family: var(--head); font-weight: 600; font-size: 1.08rem; }
+.vehicle-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.vehicle-card { max-width: 480px; }
+.km-head { flex-wrap: wrap; } .km-head span { white-space: nowrap; }
+.slot-grid { grid-template-columns: repeat(3, 1fr); }
+.approval-item .inline-form { flex-wrap: nowrap; }
+.approval-item .inline-form .form-control { width: 210px; }
+@media (min-width: 961px) {
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+    .health-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 620px) {
+    .approval-item .inline-form { flex-wrap: wrap; }
+    .approval-item .inline-form .form-control { width: 100%; }
+    .home .hero .btn { width: 100%; }
+    .hero-metrics { gap: 10px; }
+    .hero-metric-val { font-size: 1.4rem; }
+}
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
+.grid-2 > * { min-width: 0; }
+@media (max-width: 620px) { .card { padding: 18px; } th, td { padding: 11px 8px; } .card > .grid-2 > div { overflow-x: auto; } }

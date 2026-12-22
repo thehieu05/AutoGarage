@@ -20,6 +20,7 @@
     var chips = root.querySelector('.ag-chat-chips');
     var badge = root.querySelector('.ag-chat-mode');
     var busy = false;
+    var ctx = endpoint.replace(/\/chatbot$/, '');
 
     var history = [];
     try { history = JSON.parse(sessionStorage.getItem(storeKey)) || []; } catch (e) { history = []; }
@@ -53,6 +54,25 @@
         return html;
     }
 
+    /* Nut "Dat lich goi nay ngay": mo trang dat lich, chon san dich vu va dien san trieu chung. */
+    function addActions(row, actions, note) {
+        if (!actions || !actions.length) return;
+        var box = document.createElement('div');
+        box.className = 'ag-actions';
+        actions.forEach(function (a) {
+            var link = document.createElement('a');
+            link.className = 'ag-action';
+            link.href = ctx + '/customer/booking?serviceId=' + encodeURIComponent(a.id)
+                + (note ? '&notes=' + encodeURIComponent(note) : '');
+            link.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+                + 'stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/>'
+                + '<path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Đặt lịch: ' + escapeHtml(a.name) + '</span>';
+            box.appendChild(link);
+        });
+        row.querySelector('.ag-bubble').appendChild(box);
+        body.scrollTop = body.scrollHeight;
+    }
+
     function addBubble(role, text, animate) {
         var row = document.createElement('div');
         row.className = 'ag-msg ag-msg-' + (role === 'user' ? 'user' : 'bot') + (animate ? ' ag-msg-in' : '');
@@ -76,7 +96,10 @@
 
     function renderAll() {
         body.querySelectorAll('.ag-msg:not(.ag-welcome)').forEach(function (n) { n.remove(); });
-        history.forEach(function (h) { addBubble(h.role, h.text, false); });
+        history.forEach(function (h) {
+            var row = addBubble(h.role, h.text, false);
+            if (h.actions) addActions(row, h.actions, h.note);
+        });
         chips.hidden = history.length > 0;
     }
 
@@ -128,9 +151,10 @@
         }).then(function (data) {
             typing.remove();
             var reply = data.reply || 'Xin lỗi, em chưa trả lời được câu này.';
-            history.push({ role: 'model', text: reply });
+            var actions = data.actions || [];
+            history.push({ role: 'model', text: reply, actions: actions, note: text });
             save();
-            addBubble('model', reply, true);
+            addActions(addBubble('model', reply, true), actions, text);
         }).catch(function () {
             typing.remove();
             addBubble('model', 'Mất kết nối tới máy chủ 😥 Anh/chị thử lại sau ít giây hoặc gọi **0901 000 001** nhé.', true);

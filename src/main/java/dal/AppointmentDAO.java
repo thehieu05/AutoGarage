@@ -15,10 +15,12 @@ public class AppointmentDAO extends DBContext {
 
     private static final String BASE_SELECT =
             "SELECT a.*, u.full_name AS customer_name, u.phone AS customer_phone, "
-          + "v.license_plate, CONCAT(v.brand, ' ', v.model, ' (', v.manufacture_year, ')') AS vehicle_info "
+          + "v.license_plate, CONCAT(v.brand, ' ', v.model, ' (', v.manufacture_year, ')') AS vehicle_info, "
+          + "ro.id AS order_id, ro.status AS order_status "
           + "FROM appointments a "
           + "JOIN users u ON a.customer_id = u.id "
-          + "JOIN vehicles v ON a.vehicle_id = v.id ";
+          + "JOIN vehicles v ON a.vehicle_id = v.id "
+          + "LEFT JOIN repair_orders ro ON ro.appointment_id = a.id ";
 
     private Appointment mapRow(ResultSet rs) throws SQLException {
         Appointment a = new Appointment();
@@ -35,33 +37,40 @@ public class AppointmentDAO extends DBContext {
         a.setNotes(rs.getString("notes"));
         a.setStatus(rs.getString("status"));
         a.setCreatedAt(rs.getTimestamp("created_at"));
+        int orderId = rs.getInt("order_id");
+        if (!rs.wasNull()) {
+            a.setOrderId(orderId);
+            a.setOrderStatus(rs.getString("order_status"));
+        }
         return a;
     }
 
-    public List<Service> findServicesByAppointmentId(Connection conn, int appointmentId) throws SQLException {
+    public List<Service> getServicesByAppointmentId(int appointmentId) {
         String sql = "SELECT s.* FROM appointment_services aps "
                    + "JOIN services s ON aps.service_id = s.id "
                    + "WHERE aps.appointment_id = ?";
         List<Service> list = new ArrayList<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, appointmentId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Service s = new Service();
-                    s.setId(rs.getInt("id"));
-                    s.setServiceCode(rs.getString("service_code"));
-                    s.setName(rs.getString("name"));
-                    s.setCategory(rs.getString("category"));
-                    s.setPrice(rs.getBigDecimal("price"));
-                    s.setEstimatedMinutes(rs.getInt("estimated_minutes"));
-                    list.add(s);
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Service s = new Service();
+                s.setId(rs.getInt("id"));
+                s.setServiceCode(rs.getString("service_code"));
+                s.setName(rs.getString("name"));
+                s.setCategory(rs.getString("category"));
+                s.setPrice(rs.getBigDecimal("price"));
+                s.setEstimatedMinutes(rs.getInt("estimated_minutes"));
+                list.add(s);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<Appointment> findAll(String statusFilter) throws SQLException {
+    public List<Appointment> getAll(String statusFilter) {
         StringBuilder sql = new StringBuilder(BASE_SELECT);
         boolean hasFilter = statusFilter != null && !statusFilter.isEmpty() && !"ALL".equalsIgnoreCase(statusFilter);
         if (hasFilter) {
@@ -71,77 +80,89 @@ public class AppointmentDAO extends DBContext {
                  + "a.appointment_date ASC, a.time_slot ASC");
 
         List<Appointment> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql.toString());
             if (hasFilter) {
                 ps.setString(1, statusFilter);
             }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Appointment a = mapRow(rs);
-                    a.setServices(findServicesByAppointmentId(conn, a.getId()));
-                    list.add(a);
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Appointment a = mapRow(rs);
+                a.setServices(getServicesByAppointmentId(a.getId()));
+                list.add(a);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<Appointment> findByCustomerId(int customerId) throws SQLException {
+    public List<Appointment> getByCustomerId(int customerId) {
         String sql = BASE_SELECT + " WHERE a.customer_id = ? ORDER BY a.created_at DESC";
         List<Appointment> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, customerId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Appointment a = mapRow(rs);
-                    a.setServices(findServicesByAppointmentId(conn, a.getId()));
-                    list.add(a);
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Appointment a = mapRow(rs);
+                a.setServices(getServicesByAppointmentId(a.getId()));
+                list.add(a);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public Appointment findById(int id) throws SQLException {
+    public Appointment getById(int id) {
         String sql = BASE_SELECT + " WHERE a.id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Appointment a = mapRow(rs);
-                    a.setServices(findServicesByAppointmentId(conn, a.getId()));
-                    return a;
-                }
-                return null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Appointment a = mapRow(rs);
+                a.setServices(getServicesByAppointmentId(a.getId()));
+                return a;
             }
+            return null;
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
-    public int countActiveInSlot(Date date, String timeSlot) throws SQLException {
+    public int countActiveInSlot(Date date, String timeSlot) {
         String sql = "SELECT COUNT(*) FROM appointments "
                    + "WHERE appointment_date = ? AND time_slot = ? AND status NOT IN ('CANCELLED', 'COMPLETED')";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setDate(1, date);
             ps.setString(2, timeSlot);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
-    public int countByStatus(String status) throws SQLException {
+    public int countByStatus(String status) {
         String sql = "SELECT COUNT(*) FROM appointments WHERE status = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, status);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
     public boolean insert(Appointment a, List<Integer> serviceIds) throws SQLException {
@@ -149,65 +170,54 @@ public class AppointmentDAO extends DBContext {
                          + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         String insertAppSrv = "INSERT INTO appointment_services (appointment_id, service_id) VALUES (?, ?)";
 
-        Connection conn = null;
         try {
-            conn = getConnection();
-            conn.setAutoCommit(false);
+            connection.setAutoCommit(false);
 
-            try (PreparedStatement ps = conn.prepareStatement(insertApp, Statement.RETURN_GENERATED_KEYS)) {
-                ps.setString(1, a.getAppointmentCode());
-                ps.setInt(2, a.getCustomerId());
-                ps.setInt(3, a.getVehicleId());
-                ps.setDate(4, a.getAppointmentDate());
-                ps.setString(5, a.getTimeSlot());
-                ps.setString(6, a.getNotes());
-                ps.setString(7, a.getStatus());
-                ps.executeUpdate();
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        a.setId(keys.getInt(1));
-                    }
-                }
+            PreparedStatement ps = connection.prepareStatement(insertApp, Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, a.getAppointmentCode());
+            ps.setInt(2, a.getCustomerId());
+            ps.setInt(3, a.getVehicleId());
+            ps.setDate(4, a.getAppointmentDate());
+            ps.setString(5, a.getTimeSlot());
+            ps.setString(6, a.getNotes());
+            ps.setString(7, a.getStatus());
+            ps.executeUpdate();
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) {
+                a.setId(keys.getInt(1));
             }
 
             if (serviceIds != null && !serviceIds.isEmpty()) {
-                try (PreparedStatement psSrv = conn.prepareStatement(insertAppSrv)) {
-                    for (Integer sid : serviceIds) {
-                        psSrv.setInt(1, a.getId());
-                        psSrv.setInt(2, sid);
-                        psSrv.addBatch();
-                    }
-                    psSrv.executeBatch();
+                PreparedStatement psSrv = connection.prepareStatement(insertAppSrv);
+                for (Integer sid : serviceIds) {
+                    psSrv.setInt(1, a.getId());
+                    psSrv.setInt(2, sid);
+                    psSrv.addBatch();
                 }
+                psSrv.executeBatch();
             }
 
-            conn.commit();
+            connection.commit();
             return true;
         } catch (SQLException e) {
-            if (conn != null) {
-                try { conn.rollback(); } catch (SQLException ignored) {}
-            }
+            connection.rollback();
             throw e;
         } finally {
-            if (conn != null) {
-                try { conn.setAutoCommit(true); conn.close(); } catch (SQLException ignored) {}
-            }
+            connection.setAutoCommit(true);
         }
     }
 
     public boolean updateStatus(int id, String newStatus) throws SQLException {
         String sql = "UPDATE appointments SET status = ? WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, newStatus);
-            ps.setInt(2, id);
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setString(1, newStatus);
+        ps.setInt(2, id);
+        return ps.executeUpdate() > 0;
     }
 
     public String bookAppointment(int customerId, int vehicleId, Date appointmentDate,
                                   String timeSlot, String notes, List<Integer> serviceIds) throws SQLException {
-        Vehicle v = new VehicleDAO().findById(vehicleId);
+        Vehicle v = new VehicleDAO().getById(vehicleId);
         if (v == null || v.getCustomerId() != customerId) {
             return "Xe được chọn không hợp lệ hoặc không thuộc quyền sở hữu của bạn.";
         }
@@ -241,7 +251,7 @@ public class AppointmentDAO extends DBContext {
     }
 
     public String cancelByCustomer(int appointmentId, int customerId) throws SQLException {
-        Appointment a = findById(appointmentId);
+        Appointment a = getById(appointmentId);
         if (a == null || a.getCustomerId() != customerId) {
             return "Không tìm thấy lịch hẹn.";
         }

@@ -1,5 +1,14 @@
 package controller;
 
+import dal.ReviewDAO;
+import dal.InspectionDAO;
+import dal.ApprovalDAO;
+import dal.InvoiceDAO;
+import dal.PartDAO;
+import dal.ServiceDAO;
+import dal.VehicleDAO;
+import dal.UserDAO;
+import dal.RepairOrderDAO;
 import dal.*;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,41 +19,49 @@ import model.Invoice;
 import model.RepairOrder;
 
 import java.io.IOException;
-import java.sql.SQLException;
 
 @WebServlet(urlPatterns = {"/admin/orders", "/admin/order-detail"})
 public class AdminRepairOrderServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
-    private final UserDAO userDAO = new UserDAO();
-    private final VehicleDAO vehicleDAO = new VehicleDAO();
-    private final ServiceDAO serviceDAO = new ServiceDAO();
-    private final PartDAO partDAO = new PartDAO();
-    private final InvoiceDAO invoiceDAO = new InvoiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
+        UserDAO userDAO = new UserDAO();
+        VehicleDAO vehicleDAO = new VehicleDAO();
+        ServiceDAO serviceDAO = new ServiceDAO();
+        PartDAO partDAO = new PartDAO();
+        InvoiceDAO invoiceDAO = new InvoiceDAO();
+        ApprovalDAO approvalDAO = new ApprovalDAO();
+        InspectionDAO inspectionDAO = new InspectionDAO();
+        ReviewDAO reviewDAO = new ReviewDAO();
         String path = request.getServletPath();
         try {
             if ("/admin/order-detail".equals(path)) {
                 int orderId = Integer.parseInt(request.getParameter("id"));
-                RepairOrder order = repairOrderDAO.findByIdWithDetails(orderId);
+                RepairOrder order = repairOrderDAO.getByIdWithDetails(orderId);
                 if (order == null) {
                     response.sendRedirect(request.getContextPath() + "/admin/orders");
                     return;
                 }
-                Invoice invoice = invoiceDAO.findByRepairOrderId(orderId);
+                Invoice invoice = invoiceDAO.getByRepairOrderId(orderId);
                 request.setAttribute("order", order);
                 request.setAttribute("invoice", invoice);
                 request.setAttribute("qrUrl", PaymentQr.imageUrl(order.getTotalAmount(), order.getOrderCode()));
                 request.setAttribute("qrBase", PaymentQr.baseUrl(order.getOrderCode()));
+                request.setAttribute("approvals", approvalDAO.getByOrderId(order.getId()));
+                if (inspectionDAO.hasInspection(order.getId())) {
+                    request.setAttribute("inspection", inspectionDAO.getByOrderId(order.getId()));
+                }
+                request.setAttribute("review", reviewDAO.getByOrderId(order.getId()));
+                TrackingHelper.apply(request, order.getOrderCode());
                 request.setAttribute("bankId", PaymentQr.BANK_ID);
                 request.setAttribute("bankAccountNo", PaymentQr.ACCOUNT_NO);
                 request.setAttribute("bankAccountName", PaymentQr.ACCOUNT_NAME);
-                request.setAttribute("mechanics", userDAO.findByRole("MECHANIC"));
-                request.setAttribute("allServices", serviceDAO.findAllActive());
-                request.setAttribute("allParts", partDAO.findAll());
+                request.setAttribute("mechanics", userDAO.getByRole("MECHANIC"));
+                request.setAttribute("allServices", serviceDAO.getAllActive());
+                request.setAttribute("allParts", partDAO.getAll());
                 request.getRequestDispatcher("/WEB-INF/views/admin/repair-order-detail.jsp").forward(request, response);
             } else {
                 String status = request.getParameter("status");
@@ -61,11 +78,11 @@ public class AdminRepairOrderServlet extends HttpServlet {
                         repairOrderDAO.search(status, q, PageHelper.offset(page), PageHelper.PAGE_SIZE));
                 PageHelper.apply(request, page, total, request.getContextPath() + "/admin/orders?status="
                         + PageHelper.encode(status) + "&q=" + PageHelper.encode(q));
-                request.setAttribute("vehicles", vehicleDAO.findAll());
-                request.setAttribute("mechanics", userDAO.findByRole("MECHANIC"));
+                request.setAttribute("vehicles", vehicleDAO.getAll());
+                request.setAttribute("mechanics", userDAO.getByRole("MECHANIC"));
                 request.getRequestDispatcher("/WEB-INF/views/admin/repair-orders.jsp").forward(request, response);
             }
-        } catch (SQLException e) {
+        } catch (RuntimeException e) {
             request.setAttribute("error", "Lỗi tải phiếu sửa chữa: " + e.getMessage());
             request.getRequestDispatcher("/WEB-INF/views/admin/repair-orders.jsp").forward(request, response);
         }
@@ -74,6 +91,8 @@ public class AdminRepairOrderServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        RepairOrderDAO repairOrderDAO = new RepairOrderDAO();
+        ApprovalDAO approvalDAO = new ApprovalDAO();
         String action = request.getParameter("action");
         try {
             if ("createWalkIn".equals(action)) {
@@ -90,7 +109,14 @@ public class AdminRepairOrderServlet extends HttpServlet {
             int orderId = Integer.parseInt(request.getParameter("orderId"));
             String error = null;
 
-            if ("updateProgress".equals(action)) {
+            if ("proposeExtra".equals(action)) {
+                java.math.BigDecimal cost = new java.math.BigDecimal(request.getParameter("estimatedCost").trim());
+                model.User admin = (model.User) request.getSession().getAttribute("currentUser");
+                error = approvalDAO.create(orderId, request.getParameter("title"), request.getParameter("reason"), cost, admin.getId());
+                if (error == null) {
+                    request.getSession().setAttribute("flashSuccess", "Đã gửi đề xuất phát sinh tới khách hàng.");
+                }
+            } else if ("updateProgress".equals(action)) {
                 String mechStr = request.getParameter("mechanicId");
                 Integer mechanicId = (mechStr != null && !mechStr.isEmpty()) ? Integer.parseInt(mechStr) : null;
                 String diagnosis = request.getParameter("diagnosis");

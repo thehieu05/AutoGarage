@@ -152,14 +152,33 @@
     </div>
 </div>
 
+<c:set var="approvalAction" value="/admin/order-detail" scope="request"/>
+<jsp:include page="/WEB-INF/views/common/approval-staff.jsp"/>
+<jsp:include page="/WEB-INF/views/common/inspection-view.jsp"/>
+
+<div class="card">
+    <div class="card-title">Mã QR tra cứu tiến độ</div>
+    <div class="qr-pay-panel">
+            <img src="${trackQrUrl}" alt="Mã QR theo dõi tiến độ" width="130" height="130" loading="lazy">
+            <div>
+                <div class="qr-pay-title">Quét để theo dõi tiến độ sửa xe</div>
+                <div class="qr-pay-line">Không cần đăng nhập, chỉ người có mã này xem được.</div>
+                <a class="btn btn-sm btn-outline" style="margin-top:8px;" target="_blank" href="<c:out value='${trackUrl}'/>">Mở trang theo dõi</a>
+            </div>
+        </div>
+    <c:if test="${not empty review}">
+        <div class="review-box"><span class="stars">${review.stars}</span> <c:out value="${review.comment}"/></div>
+    </c:if>
+</div>
+
 <div class="card">
     <div class="card-title">Tổng kết Chi phí &amp; Xuất Hóa đơn Thanh toán</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#f8fafc;padding:16px 20px;border-radius:12px;margin-bottom:18px;border:1px solid #e2e8f0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#f6f9f7;padding:16px 20px;border-radius:12px;margin-bottom:18px;border:1px solid #dde5e1;">
         <div>
             <div>Tiền công dịch vụ: <strong><fmt:formatNumber value="${order.totalServiceCost}" type="number" groupingUsed="true"/> đ</strong></div>
             <div>Tiền phụ tùng thay thế: <strong><fmt:formatNumber value="${order.totalPartCost}" type="number" groupingUsed="true"/> đ</strong></div>
         </div>
-        <div style="font-size:1.5rem;font-weight:800;color:#2563eb;">
+        <div style="font-size:1.5rem;font-weight:800;color:#0b6b50;">
             Tổng cộng: <fmt:formatNumber value="${order.totalAmount}" type="number" groupingUsed="true"/> đ
         </div>
     </div>
@@ -201,7 +220,7 @@
                         <div class="qr-pay-line">Chủ TK: <strong>${bankAccountName}</strong></div>
                         <div class="qr-pay-line">Nội dung: <strong>${order.orderCode}</strong></div>
                         <div class="qr-pay-amount">Số tiền: <span id="qrPayAmount"><fmt:formatNumber value="${order.totalAmount}" type="number" groupingUsed="true"/></span> đ</div>
-                        <small style="color:#64748b;">Mã QR tự cập nhật theo số tiền giảm giá bạn nhập.</small>
+                        <small style="color:#5a6a63;">Mã QR tự cập nhật theo số tiền giảm giá bạn nhập.</small>
                     </div>
                 </div>
                 <button type="submit" class="btn btn-success" style="padding:11px 22px;">

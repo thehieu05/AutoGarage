@@ -27,6 +27,19 @@ public class Appointment implements Serializable {
     public Appointment() {
     }
 
+    public Appointment(int id, String appointmentCode, int customerId, int vehicleId, Date appointmentDate,
+            String timeSlot, String notes, String status, Timestamp createdAt) {
+        this.id = id;
+        this.appointmentCode = appointmentCode;
+        this.customerId = customerId;
+        this.vehicleId = vehicleId;
+        this.appointmentDate = appointmentDate;
+        this.timeSlot = timeSlot;
+        this.notes = notes;
+        this.status = status;
+        this.createdAt = createdAt;
+    }
+
     public int getId() {
         return id;
     }
@@ -152,5 +165,40 @@ public class Appointment implements Serializable {
             case "CANCELLED": return "Đã hủy";
             default: return status;
         }
+    }
+
+    // ===== Phieu sua chua lien ket (neu xe da duoc tiep nhan) =====
+    private Integer orderId;
+    private String orderStatus;
+
+    public Integer getOrderId() { return orderId; }
+    public void setOrderId(Integer orderId) { this.orderId = orderId; }
+    public String getOrderStatus() { return orderStatus; }
+    public void setOrderStatus(String orderStatus) { this.orderStatus = orderStatus; }
+
+    /** Trang thai hien thi cho khach: uu tien tien do thuc te cua phieu sua chua. */
+    public String getDisplayStatus() {
+        return orderStatus != null ? orderStatus : status;
+    }
+
+    public String getDisplayStatusLabel() {
+        if (orderStatus == null) {
+            return getStatusLabel();
+        }
+        switch (orderStatus) {
+            case "RECEIVED": return "Đã tiếp nhận xe";
+            case "DIAGNOSING": return "Đang kiểm tra";
+            case "REPAIRING": return "Đang sửa chữa";
+            case "COMPLETED": return "Sửa xong – chờ thanh toán";
+            case "PAID": return "Đã thanh toán";
+            default: return orderStatus;
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Appointment [id=" + id + ", appointmentCode=" + appointmentCode + ", customerId=" + customerId
+                + ", vehicleId=" + vehicleId + ", appointmentDate=" + appointmentDate + ", timeSlot=" + timeSlot
+                + ", notes=" + notes + ", status=" + status + ", createdAt=" + createdAt + "]";
     }
 }

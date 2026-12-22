@@ -86,7 +86,7 @@
                                 <img class="booking-srv-thumb" src="${not empty s.imageUrl ? s.imageUrl : pageContext.request.contextPath.concat('/assets/images/').concat(s.imageFileName)}" loading="lazy" onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/assets/images/${s.imageFileName}'" alt="${s.name}">
                                 <div>
                                     <strong>${s.name}</strong><br>
-                                    <small style="color:#64748b;">${s.description}</small>
+                                    <small style="color:#5a6a63;">${s.description}</small>
                                 </div>
                             </div>
                         </td>

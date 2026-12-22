@@ -41,9 +41,9 @@
                                 <td><strong>${o.orderCode}</strong></td>
                                 <td>
                                     <span class="license-plate" style="font-size:0.84rem;padding:2px 8px;">${o.licensePlate}</span>
-                                    <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">${o.vehicleInfo}</div>
+                                    <div style="font-size:0.8rem;color:#5a6a63;margin-top:3px;">${o.vehicleInfo}</div>
                                 </td>
-                                <td><strong>${o.customerName}</strong><br><small style="color:#64748b;">${o.customerPhone}</small></td>
+                                <td><strong>${o.customerName}</strong><br><small style="color:#5a6a63;">${o.customerPhone}</small></td>
                                 <td style="max-width:300px;font-size:0.86rem;">${o.diagnosis}</td>
                                 <td><span class="badge badge-${o.status}">${o.statusLabel}</span></td>
                                 <td class="text-right">

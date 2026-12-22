@@ -81,12 +81,12 @@
                                 <span class="user-avatar" style="width:34px;height:34px;font-size:0.85rem;">${fn:substring(u.fullName, 0, 1)}</span>
                                 <div>
                                     <strong>${u.fullName}</strong><br>
-                                    <small style="color:#64748b;">${u.address}</small>
+                                    <small style="color:#5a6a63;">${u.address}</small>
                                 </div>
                             </div>
                         </td>
                         <td><strong>${u.username}</strong></td>
-                        <td>${u.phone}<br><small style="color:#64748b;">${u.email}</small></td>
+                        <td>${u.phone}<br><small style="color:#5a6a63;">${u.email}</small></td>
                         <td><span class="badge badge-ROLE-${u.role}">${u.roleLabel}</span></td>
                         <td>
                             <span class="badge ${u.active ? 'badge-ACTIVE' : 'badge-INACTIVE'}">

@@ -23,108 +23,118 @@ public class UserDAO extends DBContext {
         return u;
     }
 
-    public User findByUsername(String username) throws SQLException {
+    public User getByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, username);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
-    public User findById(int id) throws SQLException {
+    public User getById(int id) {
         String sql = "SELECT * FROM users WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return null;
     }
 
-    public List<User> findAll() throws SQLException {
+    public List<User> getAll() {
         String sql = "SELECT * FROM users ORDER BY FIELD(role, 'ADMIN', 'MECHANIC', 'CUSTOMER'), created_at DESC";
         List<User> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<User> findByRole(String role) throws SQLException {
+    public List<User> getByRole(String role) {
         String sql = "SELECT * FROM users WHERE role = ? AND is_active = 1 ORDER BY full_name ASC";
         List<User> list = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, role);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.add(mapRow(rs));
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return list;
     }
 
-    public int countByRole(String role) throws SQLException {
+    public int countByRole(String role) {
         String sql = "SELECT COUNT(*) FROM users WHERE role = ? AND is_active = 1";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
             ps.setString(1, role);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
+        return 0;
     }
 
     public boolean insert(User user) throws SQLException {
         String sql = "INSERT INTO users (username, password_hash, full_name, phone, email, address, role, is_active) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setString(1, user.getUsername());
-            ps.setString(2, user.getPasswordHash());
-            ps.setString(3, user.getFullName());
-            ps.setString(4, user.getPhone());
-            ps.setString(5, user.getEmail());
-            ps.setString(6, user.getAddress());
-            ps.setString(7, user.getRole());
-            ps.setBoolean(8, user.isActive());
-            int affected = ps.executeUpdate();
-            if (affected > 0) {
-                try (ResultSet keys = ps.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        user.setId(keys.getInt(1));
-                    }
-                }
-                return true;
+        PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        ps.setString(1, user.getUsername());
+        ps.setString(2, user.getPasswordHash());
+        ps.setString(3, user.getFullName());
+        ps.setString(4, user.getPhone());
+        ps.setString(5, user.getEmail());
+        ps.setString(6, user.getAddress());
+        ps.setString(7, user.getRole());
+        ps.setBoolean(8, user.isActive());
+        int affected = ps.executeUpdate();
+        if (affected > 0) {
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) {
+                user.setId(keys.getInt(1));
             }
-            return false;
+            return true;
         }
+        return false;
     }
 
     public boolean toggleActive(int id, boolean active) throws SQLException {
         String sql = "UPDATE users SET is_active = ? WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setBoolean(1, active);
-            ps.setInt(2, id);
-            return ps.executeUpdate() > 0;
-        }
+        PreparedStatement ps = connection.prepareStatement(sql);
+        ps.setBoolean(1, active);
+        ps.setInt(2, id);
+        return ps.executeUpdate() > 0;
     }
 
     public User login(String username, String rawPassword) throws SQLException {
         if (username == null || username.trim().isEmpty() || rawPassword == null || rawPassword.isEmpty()) {
             return null;
         }
-        User u = findByUsername(username.trim());
+        User u = getByUsername(username.trim());
         if (u != null && u.isActive() && matchesPassword(rawPassword, u.getPasswordHash())) {
             return u;
         }
@@ -145,7 +155,7 @@ public class UserDAO extends DBContext {
         if (fullName == null || fullName.trim().isEmpty() || phone == null || phone.trim().isEmpty()) {
             return "Vui lòng nhập đầy đủ họ tên và số điện thoại.";
         }
-        if (findByUsername(username.trim()) != null) {
+        if (getByUsername(username.trim()) != null) {
             return "Tên đăng nhập đã tồn tại, vui lòng chọn tên khác.";
         }
 
@@ -170,7 +180,7 @@ public class UserDAO extends DBContext {
         if (password == null || password.length() < 6) {
             return "Mật khẩu phải có ít nhất 6 ký tự.";
         }
-        if (findByUsername(username.trim()) != null) {
+        if (getByUsername(username.trim()) != null) {
             return "Tên đăng nhập đã tồn tại.";
         }
         User u = new User();

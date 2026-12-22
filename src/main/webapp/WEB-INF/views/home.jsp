@@ -10,9 +10,7 @@
             <span class="status-dot"></span>
             Đang mở cửa tiếp nhận xe • 07:30 – 18:00
         </div>
-        <h1>
-            Trung tâm Chăm sóc &amp; <span>Sửa chữa Ô tô</span> Chuẩn Hãng
-        </h1>
+        <h1>Xe của bạn,<br><span>trong tay thợ giỏi</span></h1>
         <p>
             Đặt lịch bảo dưỡng trực tuyến trong 30 giây, không chờ đợi. Theo dõi tiến độ sửa chữa
             theo thời gian thực cùng bảng giá công khai và phụ tùng chính hãng 100%.
@@ -69,9 +67,6 @@
     </div>
 
     <div class="hero-glass-card">
-        <div style="font-size:0.78rem;color:#fbbf24;font-weight:800;letter-spacing:0.8px;margin-bottom:10px;">
-            THÔNG TIN XƯỞNG DỊCH VỤ
-        </div>
         <div class="hero-info-row">
             <div class="hero-info-icon">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -80,7 +75,7 @@
             </div>
             <div>
                 <div style="font-weight:700;color:#fff;font-size:0.92rem;">Giờ làm việc linh hoạt</div>
-                <div style="font-size:0.84rem;color:#cbd5e1;">Thứ 2 – Chủ Nhật: 07:30 – 18:00 (6 khung giờ hẹn/ngày)</div>
+                <div style="font-size:0.84rem;color:#c3cfca;">Thứ 2 – Chủ Nhật: 07:30 – 18:00 (6 khung giờ hẹn/ngày)</div>
             </div>
         </div>
         <div class="hero-info-row">
@@ -91,7 +86,7 @@
             </div>
             <div>
                 <div style="font-weight:700;color:#fff;font-size:0.92rem;">Hotline Cứu hộ 24/7</div>
-                <div style="font-size:0.84rem;color:#cbd5e1;">0901 000 001 — Hỗ trợ kéo xe &amp; tư vấn kỹ thuật miễn phí</div>
+                <div style="font-size:0.84rem;color:#c3cfca;">0901 000 001 — Hỗ trợ kéo xe &amp; tư vấn kỹ thuật miễn phí</div>
             </div>
         </div>
         <div class="hero-info-row">
@@ -102,7 +97,7 @@
             </div>
             <div>
                 <div style="font-weight:700;color:#fff;font-size:0.92rem;">Địa chỉ Gara AutoGarage PRO</div>
-                <div style="font-size:0.84rem;color:#cbd5e1;">182 Lê Duẩn, TP. Vinh, Nghệ An</div>
+                <div style="font-size:0.84rem;color:#c3cfca;">182 Lê Duẩn, TP. Vinh, Nghệ An</div>
             </div>
         </div>
     </div>
@@ -116,22 +111,22 @@
     <div class="process-card">
         <div class="process-num">01</div>
         <h3 style="font-size:0.98rem;margin-bottom:4px;">Đặt lịch trực tuyến</h3>
-        <p style="font-size:0.84rem;color:#64748b;">Chọn xe, khung giờ phù hợp và dịch vụ cần bảo dưỡng ngay trên web.</p>
+        <p style="font-size:0.84rem;color:#5a6a63;">Chọn xe, khung giờ phù hợp và dịch vụ cần bảo dưỡng ngay trên web.</p>
     </div>
     <div class="process-card">
         <div class="process-num">02</div>
         <h3 style="font-size:0.98rem;margin-bottom:4px;">Tiếp nhận &amp; Chẩn đoán</h3>
-        <p style="font-size:0.84rem;color:#64748b;">Kỹ thuật viên kiểm tra bằng máy OBD-II và báo giá rõ ràng trước khi làm.</p>
+        <p style="font-size:0.84rem;color:#5a6a63;">Kỹ thuật viên kiểm tra bằng máy OBD-II và báo giá rõ ràng trước khi làm.</p>
     </div>
     <div class="process-card">
         <div class="process-num">03</div>
         <h3 style="font-size:0.98rem;margin-bottom:4px;">Sửa chữa minh bạch</h3>
-        <p style="font-size:0.84rem;color:#64748b;">Theo dõi từng bước xử lý, danh sách phụ tùng thay thế trực tiếp trên tài khoản.</p>
+        <p style="font-size:0.84rem;color:#5a6a63;">Theo dõi từng bước xử lý, danh sách phụ tùng thay thế trực tiếp trên tài khoản.</p>
     </div>
     <div class="process-card">
         <div class="process-num">04</div>
         <h3 style="font-size:0.98rem;margin-bottom:4px;">Nghiệm thu &amp; Bảo hành</h3>
-        <p style="font-size:0.84rem;color:#64748b;">Thanh toán linh hoạt, xuất hóa đơn chi tiết và lưu lịch sử bảo dưỡng lâu dài.</p>
+        <p style="font-size:0.84rem;color:#5a6a63;">Thanh toán linh hoạt, xuất hóa đơn chi tiết và lưu lịch sử bảo dưỡng lâu dài.</p>
     </div>
 </div>
 
@@ -188,7 +183,7 @@
 <section class="gallery-section">
     <div class="page-header" style="margin-bottom:16px;">
         <div>
-            <h2 style="font-size:1.45rem;font-weight:800;color:#0f172a;">Không gian Xưởng dịch vụ &amp; Trang thiết bị</h2>
+            <h2 style="font-size:1.45rem;font-weight:800;color:#101c18;">Không gian Xưởng dịch vụ &amp; Trang thiết bị</h2>
             <p class="page-subtitle">Hệ thống khu vực chuyên biệt đạt tiêu chuẩn hãng tại AutoGarage PRO</p>
         </div>
     </div>

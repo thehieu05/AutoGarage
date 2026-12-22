@@ -88,7 +88,7 @@
                         <td><strong>${p.partCode}</strong></td>
                         <td>
                             <strong>${p.name}</strong><br>
-                            <small style="color:#64748b;">${p.brand} — ${p.description}</small>
+                            <small style="color:#5a6a63;">${p.brand} — ${p.description}</small>
                         </td>
                         <td class="text-right"><strong><fmt:formatNumber value="${p.unitPrice}" type="number" groupingUsed="true"/> đ</strong> / ${p.unit}</td>
                         <td class="text-center">

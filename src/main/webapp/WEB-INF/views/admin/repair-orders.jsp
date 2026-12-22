@@ -79,10 +79,10 @@
                 <c:forEach var="o" items="${orders}">
                     <tr>
                         <td><strong>${o.orderCode}</strong></td>
-                        <td><strong>${o.customerName}</strong><br><small style="color:#64748b;">${o.customerPhone}</small></td>
+                        <td><strong>${o.customerName}</strong><br><small style="color:#5a6a63;">${o.customerPhone}</small></td>
                         <td>
                             <span class="license-plate" style="font-size:0.82rem;padding:2px 7px;">${o.licensePlate}</span>
-                            <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">${o.vehicleInfo}</div>
+                            <div style="font-size:0.8rem;color:#5a6a63;margin-top:3px;">${o.vehicleInfo}</div>
                         </td>
                         <td>${not empty o.mechanicName ? o.mechanicName : '-'}</td>
                         <td><fmt:formatDate value="${o.receivedAt}" pattern="dd/MM/yyyy HH:mm"/></td>

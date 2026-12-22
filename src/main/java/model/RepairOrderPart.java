@@ -19,6 +19,15 @@ public class RepairOrderPart implements Serializable {
     public RepairOrderPart() {
     }
 
+    public RepairOrderPart(int id, int repairOrderId, int partId, int quantity, BigDecimal unitPrice, BigDecimal subtotal) {
+        this.id = id;
+        this.repairOrderId = repairOrderId;
+        this.partId = partId;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+        this.subtotal = subtotal;
+    }
+
     public int getId() {
         return id;
     }
@@ -89,5 +98,11 @@ public class RepairOrderPart implements Serializable {
 
     public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
+    }
+
+    @Override
+    public String toString() {
+        return "RepairOrderPart [id=" + id + ", repairOrderId=" + repairOrderId + ", partId=" + partId
+                + ", quantity=" + quantity + ", unitPrice=" + unitPrice + ", subtotal=" + subtotal + "]";
     }
 }

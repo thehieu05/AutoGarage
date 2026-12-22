@@ -15,7 +15,6 @@ import java.sql.SQLException;
 @WebServlet(urlPatterns = {"/login", "/register", "/logout"})
 public class AuthServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -49,6 +48,7 @@ public class AuthServlet extends HttpServlet {
 
     private void handleLogin(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        UserDAO userDAO = new UserDAO();
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         try {
@@ -63,6 +63,12 @@ public class AuthServlet extends HttpServlet {
             session.setAttribute("currentUser", user);
 
             String ctx = request.getContextPath();
+            String afterLogin = (String) session.getAttribute("afterLogin");
+            session.removeAttribute("afterLogin");
+            if (afterLogin != null && "CUSTOMER".equals(user.getRole())) {
+                response.sendRedirect(ctx + afterLogin);
+                return;
+            }
             if ("ADMIN".equals(user.getRole())) {
                 response.sendRedirect(ctx + "/admin/dashboard");
             } else if ("MECHANIC".equals(user.getRole())) {
@@ -78,6 +84,7 @@ public class AuthServlet extends HttpServlet {
 
     private void handleRegister(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        UserDAO userDAO = new UserDAO();
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         String confirmPassword = request.getParameter("confirmPassword");

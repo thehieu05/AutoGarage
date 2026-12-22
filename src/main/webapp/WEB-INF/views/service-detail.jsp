@@ -4,12 +4,12 @@
 <c:set var="pageTitle" value="${service.name}" scope="request"/>
 <%@ include file="/WEB-INF/views/common/header.jsp" %>
 
-<div style="margin-bottom:18px;display:flex;align-items:center;gap:8px;font-size:0.88rem;color:#64748b;">
+<div style="margin-bottom:18px;display:flex;align-items:center;gap:8px;font-size:0.88rem;color:#5a6a63;">
     <a href="${pageContext.request.contextPath}/home">Trang chủ</a>
     <span>/</span>
     <span>${service.category}</span>
     <span>/</span>
-    <strong style="color:#0f172a;">${service.name}</strong>
+    <strong style="color:#101c18;">${service.name}</strong>
 </div>
 
 <div class="service-detail-hero">
@@ -25,24 +25,24 @@
             <span class="badge badge-ACTIVE">Đang tiếp nhận</span>
         </div>
 
-        <h1 style="font-size:1.75rem;font-weight:800;line-height:1.25;color:#0f172a;margin-bottom:12px;">
+        <h1 style="font-size:1.75rem;font-weight:800;line-height:1.25;color:#101c18;margin-bottom:12px;">
             ${service.name}
         </h1>
 
-        <p style="color:#475569;font-size:0.95rem;margin-bottom:20px;">
+        <p style="color:#465750;font-size:0.95rem;margin-bottom:20px;">
             ${service.description}
         </p>
 
         <div class="detail-price-box">
             <div>
-                <div style="font-size:0.78rem;color:#64748b;font-weight:600;text-transform:uppercase;">Giá niêm yết tham khảo</div>
-                <div style="font-size:1.9rem;font-weight:800;color:#2563eb;">
+                <div style="font-size:0.78rem;color:#5a6a63;font-weight:600;text-transform:uppercase;">Giá niêm yết tham khảo</div>
+                <div style="font-size:1.9rem;font-weight:800;color:#0b6b50;">
                     <fmt:formatNumber value="${service.price}" type="number" groupingUsed="true"/> đ
                 </div>
             </div>
             <div style="text-align:right;">
-                <div style="font-size:0.78rem;color:#64748b;">Thời gian thực hiện</div>
-                <div style="font-size:1.1rem;font-weight:800;color:#0f172a;">~${service.estimatedMinutes} phút</div>
+                <div style="font-size:0.78rem;color:#5a6a63;">Thời gian thực hiện</div>
+                <div style="font-size:1.1rem;font-weight:800;color:#101c18;">~${service.estimatedMinutes} phút</div>
             </div>
         </div>
 
@@ -96,7 +96,7 @@
             <c:forEach var="step" items="${checklistSteps}" varStatus="st">
                 <div class="checklist-row">
                     <span class="checklist-num">0${st.count}</span>
-                    <div style="font-size:0.92rem;color:#334155;">${step}</div>
+                    <div style="font-size:0.92rem;color:#33443e;">${step}</div>
                 </div>
             </c:forEach>
         </div>
@@ -109,28 +109,28 @@
                 <span class="checklist-num" style="background:#ecfdf5;color:#059669;">&#10004;</span>
                 <div>
                     <strong>Báo giá trước khi thực hiện</strong>
-                    <div style="font-size:0.86rem;color:#64748b;">Mọi phụ tùng phát sinh đều được thông báo và chỉ thay thế khi có sự đồng ý của chủ xe.</div>
+                    <div style="font-size:0.86rem;color:#5a6a63;">Mọi phụ tùng phát sinh đều được thông báo và chỉ thay thế khi có sự đồng ý của chủ xe.</div>
                 </div>
             </div>
             <div class="checklist-row">
                 <span class="checklist-num" style="background:#ecfdf5;color:#059669;">&#10004;</span>
                 <div>
                     <strong>100% Phụ tùng chính hãng</strong>
-                    <div style="font-size:0.86rem;color:#64748b;">Sử dụng dầu nhớt và linh kiện từ Castrol, Bosch, Denso, Brembo, Varta có tem nguồn gốc rõ ràng.</div>
+                    <div style="font-size:0.86rem;color:#5a6a63;">Sử dụng dầu nhớt và linh kiện từ Castrol, Bosch, Denso, Brembo, Varta có tem nguồn gốc rõ ràng.</div>
                 </div>
             </div>
             <div class="checklist-row">
                 <span class="checklist-num" style="background:#ecfdf5;color:#059669;">&#10004;</span>
                 <div>
                     <strong>Theo dõi tiến độ trực tuyến</strong>
-                    <div style="font-size:0.86rem;color:#64748b;">Cập nhật liên tục 5 trạng thái từ tiếp nhận, chẩn đoán, sửa chữa đến xuất hóa đơn điện tử.</div>
+                    <div style="font-size:0.86rem;color:#5a6a63;">Cập nhật liên tục 5 trạng thái từ tiếp nhận, chẩn đoán, sửa chữa đến xuất hóa đơn điện tử.</div>
                 </div>
             </div>
             <div class="checklist-row">
                 <span class="checklist-num" style="background:#ecfdf5;color:#059669;">&#10004;</span>
                 <div>
                     <strong>Kỹ thuật viên tay nghề cao</strong>
-                    <div style="font-size:0.86rem;color:#64748b;">Đội ngũ KTV trên 8 năm kinh nghiệm, trang bị máy quét lỗi OBD-II và cầu nâng chuẩn châu Âu.</div>
+                    <div style="font-size:0.86rem;color:#5a6a63;">Đội ngũ KTV trên 8 năm kinh nghiệm, trang bị máy quét lỗi OBD-II và cầu nâng chuẩn châu Âu.</div>
                 </div>
             </div>
         </div>
@@ -154,14 +154,14 @@
                     </div>
                     <div class="service-body">
                         <div>
-                            <h3 style="font-size:1.02rem;font-weight:700;margin-bottom:6px;color:#0f172a;">${r.name}</h3>
-                            <p style="font-size:0.84rem;color:#64748b;">${r.description}</p>
+                            <h3 style="font-size:1.02rem;font-weight:700;margin-bottom:6px;color:#101c18;">${r.name}</h3>
+                            <p style="font-size:0.84rem;color:#5a6a63;">${r.description}</p>
                         </div>
                         <div class="service-footer">
                             <div class="service-price">
                                 <fmt:formatNumber value="${r.price}" type="number" groupingUsed="true"/> đ
                             </div>
-                            <span style="font-size:0.82rem;font-weight:700;color:#2563eb;">Xem chi tiết <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                            <span style="font-size:0.82rem;font-weight:700;color:#0b6b50;">Xem chi tiết <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
                         </div>
                     </div>
                 </a>

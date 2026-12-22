@@ -39,7 +39,7 @@
                                 <td><strong>${a.appointmentCode}</strong></td>
                                 <td>
                                     <span class="license-plate" style="font-size:0.86rem;padding:2px 8px;">${a.licensePlate}</span>
-                                    <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">${a.vehicleInfo}</div>
+                                    <div style="font-size:0.8rem;color:#5a6a63;margin-top:4px;">${a.vehicleInfo}</div>
                                 </td>
                                 <td>
                                     <strong><fmt:formatDate value="${a.appointmentDate}" pattern="dd/MM/yyyy"/></strong><br>
@@ -50,21 +50,16 @@
                                         <div style="font-size:0.86rem;">&#8226; ${srv.name}</div>
                                     </c:forEach>
                                     <c:if test="${not empty a.notes}">
-                                        <small style="color:#64748b;">Ghi chú: ${a.notes}</small>
+                                        <small style="color:#5a6a63;">Ghi chú: ${a.notes}</small>
                                     </c:if>
                                 </td>
                                 <td>
-                                    <span class="badge badge-${a.status}">
-                                        <c:choose>
-                                            <c:when test="${a.status == 'PENDING'}">Chờ xác nhận</c:when>
-                                            <c:when test="${a.status == 'CONFIRMED'}">Đã xác nhận</c:when>
-                                            <c:when test="${a.status == 'IN_PROGRESS'}">Đang sửa tại xưởng</c:when>
-                                            <c:when test="${a.status == 'COMPLETED'}">Hoàn thành</c:when>
-                                            <c:otherwise>Đã hủy</c:otherwise>
-                                        </c:choose>
-                                    </span>
+                                    <span class="badge badge-${a.displayStatus}">${a.displayStatusLabel}</span>
                                 </td>
                                 <td class="text-right">
+                                    <c:if test="${not empty a.orderId}">
+                                        <a class="btn btn-sm btn-primary" href="${pageContext.request.contextPath}/customer/history?orderId=${a.orderId}">${a.orderStatus == 'COMPLETED' ? 'Thanh toán' : 'Xem tiến độ'}</a>
+                                    </c:if>
                                     <c:if test="${a.status == 'PENDING' || a.status == 'CONFIRMED'}">
                                         <form method="post" action="${pageContext.request.contextPath}/customer/appointments"
                                               onsubmit="return confirm('Bạn có chắc muốn hủy lịch hẹn ${a.appointmentCode}?');">

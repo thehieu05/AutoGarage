@@ -113,4 +113,20 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // 8. Hien dan cac khoi khi cuon toi (tat neu nguoi dung chon giam chuyen dong)
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(entries => entries.forEach(en => {
+            if (en.isIntersecting) {
+                en.target.classList.add('seen');
+                io.unobserve(en.target);
+            }
+        }), { rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.home .process-card, .home .service-card, .home .gallery-card').forEach((el, i) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) return;
+            el.style.setProperty('--d', (i % 4) * 70 + 'ms');
+            el.classList.add('reveal');
+            io.observe(el);
+        });
+    }
 });

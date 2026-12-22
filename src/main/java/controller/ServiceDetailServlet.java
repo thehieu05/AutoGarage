@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import model.Service;
 
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -17,11 +16,11 @@ import java.util.List;
 @WebServlet("/service-detail")
 public class ServiceDetailServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
-    private final ServiceDAO serviceDAO = new ServiceDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        ServiceDAO serviceDAO = new ServiceDAO();
         String idStr = request.getParameter("id");
         if (idStr == null || idStr.isEmpty()) {
             response.sendRedirect(request.getContextPath() + "/home");
@@ -30,13 +29,13 @@ public class ServiceDetailServlet extends HttpServlet {
 
         try {
             int id = Integer.parseInt(idStr);
-            Service service = serviceDAO.findById(id);
+            Service service = serviceDAO.getById(id);
             if (service == null) {
                 response.sendRedirect(request.getContextPath() + "/home");
                 return;
             }
 
-            List<Service> allActive = serviceDAO.findAllActive();
+            List<Service> allActive = serviceDAO.getAllActive();
             List<Service> related = new ArrayList<>();
             for (Service s : allActive) {
                 if (s.getId() != service.getId()) {
@@ -50,7 +49,7 @@ public class ServiceDetailServlet extends HttpServlet {
             request.setAttribute("warrantyText", resolveWarranty(service));
             request.setAttribute("recommendedInterval", resolveInterval(service));
             request.getRequestDispatcher("/WEB-INF/views/service-detail.jsp").forward(request, response);
-        } catch (NumberFormatException | SQLException e) {
+        } catch (NumberFormatException e) {
             response.sendRedirect(request.getContextPath() + "/home");
         }
     }

@@ -12,11 +12,11 @@
             <h2 style="font-size:1.8rem;font-weight:800;line-height:1.25;margin-bottom:14px;">
                 Tạo tài khoản Khách hàng chỉ trong 1 phút
             </h2>
-            <p style="color:#cbd5e1;font-size:0.92rem;">
+            <p style="color:#c3cfca;font-size:0.92rem;">
                 Lưu trữ danh sách phương tiện cá nhân, chủ động chọn khung giờ bảo dưỡng và tra cứu toàn bộ lịch sử sửa chữa xe bất cứ lúc nào.
             </p>
         </div>
-        <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.84rem;color:#cbd5e1;">
+        <div style="margin-top:32px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.84rem;color:#c3cfca;">
             Đã có tài khoản thành viên?
             <div style="margin-top:10px;">
                 <a class="btn btn-sm btn-ghost-dark" href="${pageContext.request.contextPath}/login"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Quay lại Đăng nhập</a>

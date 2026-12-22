@@ -20,6 +20,20 @@ public class User implements Serializable {
     public User() {
     }
 
+    public User(int id, String username, String passwordHash, String fullName, String phone, String email,
+            String address, String role, boolean active, Timestamp createdAt) {
+        this.id = id;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.fullName = fullName;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+        this.role = role;
+        this.active = active;
+        this.createdAt = createdAt;
+    }
+
     public int getId() {
         return id;
     }
@@ -111,5 +125,12 @@ public class User implements Serializable {
             case "CUSTOMER": return "Khách hàng";
             default: return role;
         }
+    }
+
+    @Override
+    public String toString() {
+        return "User [id=" + id + ", username=" + username + ", fullName=" + fullName + ", phone=" + phone
+                + ", email=" + email + ", address=" + address + ", role=" + role + ", active=" + active
+                + ", createdAt=" + createdAt + "]";
     }
 }
